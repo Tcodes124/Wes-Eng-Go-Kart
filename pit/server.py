@@ -28,7 +28,8 @@ from simulator import KartSimulator
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATIC_DIR = os.path.join(HERE, "static")
 TRAIL_MAX = 1200  # GPS points kept for the track map (~5 min at 4 Hz)
-CONTENT_TYPES = {".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml"}
+CONTENT_TYPES = {".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml",
+                 ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp"}
 
 
 class CsvLog:
@@ -242,16 +243,16 @@ class PitState:
         if self.latest is None:
             return alerts
         if since_rx is not None and since_rx > cfg["link_timeout_s"]:
-            alerts.append(("danger", "NO SIGNAL for %d s" % since_rx))
+            alerts.append(("danger", "No signal from the kart for %d s" % since_rx))
         if strategy["margin"] is not None and strategy["margin"] < 0:
-            alerts.append(("danger", "WON'T FINISH: short by %.1f laps. Tell the driver SAVE BATT"
+            alerts.append(("danger", "Won't finish at this pace, %.1f laps short. Call Save battery"
                            % -strategy["margin"]))
         t = self.latest
         for key, label, limit in (("batt_temp_c", "Battery", "batt_temp_max_c"),
                                   ("motor_temp_c", "Motor", "motor_temp_max_c"),
                                   ("ctrl_temp_c", "Controller", "ctrl_temp_max_c")):
             if t[key] >= cfg[limit]:
-                alerts.append(("danger", "%s HOT: %d °C" % (label, t[key])))
+                alerts.append(("danger", "%s hot: %d °C" % (label, t[key])))
             elif t[key] >= cfg[limit] - cfg["temp_warn_margin_c"]:
                 alerts.append(("warn", "%s warm: %d °C" % (label, t[key])))
         if t["pack_v"] < cfg["min_pack_v"]:

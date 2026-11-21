@@ -26,21 +26,29 @@ Run the tests with `python3 -m unittest -v`.
 
 ## What's on the screen
 
-- **Top bar:** LIVE / NO SIGNAL, packets per second, % of packets lost.
-- **Alerts:** red banners for "won't finish", overheating, lost signal, and so on.
-- **Lap:** current lap time, last lap, best lap, speed.
+- **Top bar:** Live / Stale / No signal with seconds since the last packet, packets per second, % lost.
+  Freeze holds the numbers still (alerts and the link stay live). Sun mode is for daylight.
+- **Alerts:** red for "won't finish", overheating and lost signal; amber for warnings.
+- **Lap:** current lap clock, last lap, fastest lap, speed.
 - **Battery:** charge %, voltage, current, power, and temperatures against their limits.
-- **Energy strategy:** Wh per lap (average of the last 3 full laps), laps the
-  battery can still do, laps left in the race, and a verdict (ON TARGET / TIGHT / WON'T FINISH).
+- **Energy:** Wh per lap (average of the last 3 full laps), laps the battery can still do,
+  laps left in the race, and a verdict (On target / Tight / Won't finish).
   Change race laps and pack size right on the page.
-- **Track map:** GPS trail colored by speed, with the kart's current position.
-- **G-force:** recent peak cornering and braking/accel G.
-- **Message the driver:** sends a preset message. It shows *sending*, then
-  *on the driver's screen*, then *acknowledged* when the driver presses the button.
-  Messages are resent every 0.5 s until they arrive (gives up after 15 s).
-- **Laps:** every lap with gap to best, energy used, battery % used, top speed.
+- **Track:** this lap in red, earlier laps in grey, a tick where the lap started, the kart as a red dot.
+- **G-force:** recent peak cornering and braking/accel G, latest in red.
+- **Pit board:** sends a preset call and shows it the way the driver sees it, with
+  Sent → On screen → Driver OK. Calls are resent every 0.5 s until they arrive (gives up after 15 s).
+- **Laps:** every lap with gap to fastest, energy used, battery % used, top speed.
+
+Lap times use timing-screen colors: **purple** for the fastest lap, **green** for a lap
+faster than the one before it. Nothing else on the screen uses those two colors.
 
 Every packet received is also saved to `logs/session-<date>-<time>.csv` (not committed to git).
+
+## Team logo
+
+Save the Wes Engg logo as `static/logo.svg` (best) or `static/logo.png`. The page picks it up
+on the next reload; until then the top bar shows "Wes Engg" as text.
 
 ## Settings
 

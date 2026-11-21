@@ -2,10 +2,13 @@
 
 const $ = (id) => document.getElementById(id);
 const TRAIL_MAX = 1200;
-const STALE_AFTER_S = 1.5;  // no packet for this long: show "Stale" before "No signal"
-const SPEED_COLORS = ["#3b82f6", "#06b6d4", "#22c55e", "#eab308", "#ef4444"];
+const STALE_AFTER_S = 1.5;  // no packet for this long: "Stale" before "No signal"
+const LOGO_FILES = ["/static/logo.svg", "/static/logo.png"];
 
-// Stroke icons (Lucide-style), so status never depends on color alone.
+// Kart display codes -> button labels in plain words. The board shows the code itself.
+const CALL_LABELS = { "PUSH": "Push", "SAVE BATT": "Save battery", "PIT": "Pit", "TEMP HIGH": "Temp high", "GOOD LAP": "Good lap" };
+
+// Lucide-style line icons, 16px, 1.5 stroke.
 const ICON_PATHS = {
   check: '<path d="M20 6 9 17l-5-5"/>',
   warn: '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
@@ -18,7 +21,7 @@ const ICON_PATHS = {
 
 function icon(name) {
   return `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"`
-    + ` stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON_PATHS[name]}</svg>`;
+    + ` stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${ICON_PATHS[name]}</svg>`;
 }
 
 const view = {
@@ -44,11 +47,6 @@ function fmtLap(ms, decimals = 3) {
   return `${m}:${s.toFixed(decimals).padStart(width, "0")}`;
 }
 
-function fmtGap(ms) {
-  if (ms === 0) return "–";
-  return `${ms > 0 ? "+" : "−"}${(Math.abs(ms) / 1000).toFixed(3)}`;
-}
-
 function setText(id, text) {
   const el = $(id);
   if (el.textContent !== text) el.textContent = text;
@@ -69,6 +67,14 @@ function levelOf(value, warnAt, dangerAt) {
   if (value >= dangerAt) return "danger";
   if (value >= warnAt) return "warn";
   return "ok";
+}
+
+// Timing colors, lap times only: purple = fastest, green = faster than the lap before.
+function timingClass(ms, fastestMs, previousMs) {
+  if (!ms) return "";
+  if (ms === fastestMs) return "t-fastest";
+  if (previousMs && ms < previousMs) return "t-improved";
+  return "";
 }
 
 // ---------- live connection ----------
@@ -135,42 +141,39 @@ function secondsSincePacket() {
 
 function renderLink() {
   const s = view.snap;
-  const el = $("link");
-  let state;
+  let state = "";
   let text;
+  let age = "";
   if (!view.serverUp) {
     state = "bad";
     text = "Pit server offline";
   } else if (!s) {
     return;
   } else {
-    const age = secondsSincePacket();
-    if (age === null) {
-      state = "";
+    const secs = secondsSincePacket();
+    if (secs === null) {
       text = "Waiting for kart";
-    } else if (age > s.config.link_timeout_s) {
-      state = "bad";
-      text = `No signal · ${Math.floor(age)} s`;
-    } else if (age > STALE_AFTER_S) {
-      state = "stale";
-      text = `Stale · ${age.toFixed(1)} s`;
+    } else if (secs > s.config.link_timeout_s) {
+      state = "bad"; text = "No signal"; age = `${Math.floor(secs)} s`;
+    } else if (secs > STALE_AFTER_S) {
+      state = "stale"; text = "Stale"; age = `${secs.toFixed(1)} s`;
     } else {
-      state = "ok";
-      text = `Live · ${age.toFixed(1)} s ago`;
+      state = "ok"; text = "Live"; age = `${secs.toFixed(1)} s`;
     }
   }
-  el.className = `link-pill ${state}`;
+  $("link").className = `link ${state}`;
   setText("link-text", text);
+  setText("link-age", age);
   if (state !== view.linkState) {
     view.linkState = state;
-    // Announce only state changes, not every tick of the timer.
+    // Announce only changes of state, not every tick of the timer.
     setText("link-announce", { ok: "Kart link live", stale: "Kart data stale", bad: text }[state] || text);
   }
   if (!s) return;
   const l = s.link;
   const loss = l.loss_pct === null ? "–" : `${l.loss_pct}%`;
-  setText("link-stats", `${l.rate_hz.toFixed(1)} pkt/s · ${loss} lost`);
-  setText("source", s.source === "simulator" ? "Simulated kart" : `Radio: ${s.source}`);
+  setHTML($("link-stats"), `<span>${l.rate_hz.toFixed(1)} pkt/s</span><span>${loss} lost</span>`);
+  setText("source", s.source === "simulator" ? "Simulated kart" : `Radio ${s.source}`);
   setText("session", `Session ${s.session}`);
 }
 
@@ -178,18 +181,24 @@ function renderAlerts() {
   const alerts = view.snap.alerts;
   const html = alerts.length
     ? alerts.map((a) => `<div class="alert ${a.level}">${icon(a.level)}<span>${a.text}</span></div>`).join("")
-    : `<div class="alert ok">${icon("check")}<span>All systems normal</span></div>`;
+    : `<div class="alert ok">${icon("check")}<span>Nothing needs attention</span></div>`;
   setHTML($("alerts"), html);
 }
 
 // ---------- data panels ----------
 
 function renderLive() {
-  const t = view.snap.latest;
+  const s = view.snap;
+  const t = s.latest;
   if (!t) return;
   setText("lap", String(t.lap));
+  setText("lap-of", ` of ${s.config.race_laps}`);
+  const laps = s.laps;
+  const previous = laps.length > 1 ? laps[laps.length - 2].time_ms : 0;
   setText("last-lap", fmtLap(t.last_lap_ms));
+  $("last-lap").className = `mono ${timingClass(t.last_lap_ms, t.best_lap_ms, previous)}`;
   setText("best-lap", fmtLap(t.best_lap_ms));
+  $("best-lap").className = `mono ${t.best_lap_ms ? "t-fastest" : ""}`;
   setText("speed", t.speed_kmh.toFixed(0));
   setText("lat-g", `${Math.abs(t.max_lat_g).toFixed(2)} G`);
   setText("long-g", `${t.max_long_g >= 0 ? "+" : "−"}${Math.abs(t.max_long_g).toFixed(2)} G`);
@@ -201,16 +210,11 @@ function tickClock() {
   const s = view.snap;
   if (!s || !s.latest || view.frozen) return;
   let ms = s.latest.current_lap_ms;
-  const age = secondsSincePacket();
-  if (age !== null && age < s.config.link_timeout_s && view.lastPacketAt) {
+  const secs = secondsSincePacket();
+  if (secs !== null && secs < s.config.link_timeout_s && view.lastPacketAt) {
     ms += performance.now() - view.lastPacketAt;
   }
   setText("current-lap", fmtLap(ms, 1));
-}
-
-function setMeter(fill, fraction, level) {
-  fill.style.transform = `scaleX(${Math.max(0, Math.min(1, fraction))})`;
-  fill.style.backgroundColor = `var(--${level})`;
 }
 
 function renderBattery() {
@@ -220,11 +224,11 @@ function renderBattery() {
   const c = s.config;
   const level = t.charge_pct < 15 ? "danger" : t.charge_pct < 30 ? "warn" : "ok";
   setText("charge", `${t.charge_pct}%`);
-  $("charge").className = `hero-num ${level}-text`;
-  const chip = $("charge-state");
   setText("charge-state", { ok: "Good", warn: "Low", danger: "Critical" }[level]);
-  chip.className = `chip ${level}`;
-  setMeter($("charge-bar"), t.charge_pct / 100, level);
+  $("charge-state").className = `state-word ${level}`;
+  const fill = $("charge-bar");
+  fill.style.transform = `scaleX(${Math.max(0, Math.min(1, t.charge_pct / 100))})`;
+  fill.className = `meter-fill ${level}`;
   setText("volts", `${t.pack_v.toFixed(1)} V`);
   setText("amps", `${t.pack_a.toFixed(0)} A`);
   setText("power", `${(t.pack_v * t.pack_a / 1000).toFixed(1)} kW`);
@@ -234,20 +238,12 @@ function renderBattery() {
     ["Motor", t.motor_temp_c, c.motor_temp_max_c],
     ["Controller", t.ctrl_temp_c, c.ctrl_temp_max_c],
   ];
-  const box = $("temps");
-  if (box.children.length !== rows.length) {
-    box.innerHTML = rows.map(([name]) => `<div class="temp"><span class="name">${name}</span>`
-      + '<div class="meter"><div class="meter-fill"></div></div><span class="value"></span><span class="state"></span></div>').join("");
-  }
-  rows.forEach(([, temp, max], i) => {
-    const row = box.children[i];
+  setHTML($("temps"), rows.map(([name, temp, max]) => {
     const lvl = levelOf(temp, max - c.temp_warn_margin_c, max);
-    setMeter(row.querySelector(".meter-fill"), (temp - 20) / (max + 10 - 20), lvl);
-    row.querySelector(".value").textContent = `${temp} °C`;
-    const state = row.querySelector(".state");
-    state.textContent = { ok: "OK", warn: "Warm", danger: "Hot" }[lvl];
-    state.className = `state ${lvl}-text`;
-  });
+    const word = { ok: "OK", warn: "Warm", danger: "Hot" }[lvl];
+    return `<tr><td class="name">${name}</td><td class="value ${lvl === "ok" ? "" : lvl}">${temp} °C</td>`
+      + `<td class="state ${lvl === "ok" ? "" : lvl}">${word}</td></tr>`;
+  }).join(""));
 }
 
 function renderStrategy() {
@@ -258,22 +254,22 @@ function renderStrategy() {
   let text;
   let sub;
   if (st.wh_per_lap === null) {
-    text = "Collecting data";
-    sub = "Needs one full lap to estimate energy use";
+    text = "Needs one full lap";
+    sub = "Energy use is measured over complete laps";
   } else if (st.margin < 0) {
     level = "danger"; iconName = "danger";
     text = "Won't finish";
-    sub = `Short by ${(-st.margin).toFixed(1)} laps at this pace`;
+    sub = `${(-st.margin).toFixed(1)} laps short at this pace`;
   } else if (st.margin < 1) {
     level = "warn"; iconName = "warn";
     text = "Tight";
-    sub = `Only ${st.margin.toFixed(1)} laps of spare energy`;
+    sub = `${st.margin.toFixed(1)} laps of energy to spare`;
   } else {
     level = "ok"; iconName = "check";
     text = "On target";
-    sub = `${st.margin.toFixed(1)} laps of spare energy, room to push`;
+    sub = `${st.margin.toFixed(1)} laps of energy to spare`;
   }
-  $("verdict").className = `verdict ${level ? level + "-text" : ""}`;
+  $("verdict").className = `verdict ${level}`;
   setHTML($("verdict-icon"), iconName ? icon(iconName) : "");
   setText("verdict-text", text);
   setText("verdict-sub", sub);
@@ -300,25 +296,25 @@ function renderLaps() {
     body.innerHTML = '<tr><td colspan="6" class="muted">No laps yet</td></tr>';
     return;
   }
-  const best = Math.min(...laps.map((l) => l.time_ms).filter(Boolean));
-  body.innerHTML = laps.slice().reverse().map((l) => {
-    const isBest = l.time_ms === best;
+  const fastest = Math.min(...laps.map((l) => l.time_ms).filter(Boolean));
+  body.innerHTML = laps.map((l, i) => {
+    const cls = timingClass(l.time_ms, fastest, i > 0 ? laps[i - 1].time_ms : 0);
+    const note = l.time_ms === fastest ? '<span class="note">fastest</span>' : "";
+    const gap = l.time_ms === fastest ? "–" : `+${((l.time_ms - fastest) / 1000).toFixed(3)}`;
     const energy = l.complete ? `${l.wh.toFixed(1)} Wh` : '<span class="muted">partial</span>';
     const used = l.charge_used === null ? "–" : `${l.charge_used}%`;
-    return `<tr class="${isBest ? "best" : ""}"><td>${l.lap}</td>`
-      + `<td>${fmtLap(l.time_ms)}${isBest ? '<span class="best-pill">BEST</span>' : ""}</td>`
-      + `<td>${fmtGap(l.time_ms - best)}</td><td>${energy}</td><td>${used}</td>`
-      + `<td>${l.max_speed_kmh.toFixed(0)} km/h</td></tr>`;
-  }).join("");
+    return `<tr><td>${l.lap}</td><td><span class="${cls}">${fmtLap(l.time_ms)}</span>${note}</td>`
+      + `<td>${gap}</td><td>${energy}</td><td>${used}</td><td>${l.max_speed_kmh.toFixed(0)} km/h</td></tr>`;
+  }).reverse().join("");
 }
 
-// ---------- driver messages ----------
+// ---------- pit board ----------
 
 function buildControls() {
   if (view.controlsBuilt) return;
   view.controlsBuilt = true;
   const entries = Object.entries(view.snap.catalog).map(([code, text]) => [Number(code), text]);
-  const button = ([code, text], label, aria) => {
+  const button = (code, label, aria) => {
     const b = document.createElement("button");
     b.type = "button";
     b.dataset.code = String(code);
@@ -327,10 +323,13 @@ function buildControls() {
     b.addEventListener("click", () => post("/api/message", { code }));
     return b;
   };
-  // Main calls first; the per-sector calls grouped as one control below.
-  $("msg-primary").replaceChildren(...entries.filter(([, t]) => !t.startsWith("SECTOR")).map((e) => button(e, e[1])));
+  $("msg-primary").replaceChildren(...entries.filter(([, t]) => !t.startsWith("SECTOR"))
+    .map(([code, text]) => button(code, CALL_LABELS[text] || text)));
   $("msg-sector").replaceChildren(...entries.filter(([, t]) => t.startsWith("SECTOR"))
-    .map((e) => button(e, e[1].replace("SECTOR ", ""), `Losing time in ${e[1].toLowerCase()}`)));
+    .map(([code, text]) => {
+      const n = text.replace("SECTOR ", "");
+      return button(code, n, `Losing time in sector ${n}`);
+    }));
 }
 
 function renderMessages() {
@@ -339,6 +338,10 @@ function renderMessages() {
   document.querySelectorAll("#msg-primary button, #msg-sector button").forEach((b) => {
     b.classList.toggle("active", Boolean(pending && Number(b.dataset.code) === m.code));
   });
+
+  // The board shows exactly what the driver's display shows.
+  $("board").classList.toggle("empty", !m);
+  setText("board-text", m ? m.text : "—");
 
   // Steps: 0 Sent, 1 On screen, 2 Driver OK. [last step done, step in progress, step that failed]
   const [done, current, failedStep] = !m ? [-1, -1, -1] : {
@@ -354,19 +357,18 @@ function renderMessages() {
 
   const el = $("msg-status");
   if (!m) {
-    setText("msg-status", "No message sent yet");
-    el.className = "msg-status muted";
+    setText("msg-status", "Nothing sent yet");
+    el.className = "msg-status";
     return;
   }
-  const after = (t) => `${(t - m.sent_at).toFixed(1)} s`;
   const text = {
-    sending: `Sending ${m.text} to the kart (try ${m.attempts})…`,
-    delivered: `${m.text} is on the driver's screen. Waiting for them to press OK.`,
-    acknowledged: `Driver acknowledged ${m.text} after ${after(m.acked_at)}.`,
-    failed: `${m.text} never reached the kart. Try again or use the pit board.`,
+    sending: `Sending, try ${m.attempts}`,
+    delivered: "On the driver's screen, waiting for their OK",
+    acknowledged: `Driver confirmed after ${(m.acked_at - m.sent_at).toFixed(1)} s`,
+    failed: "Didn't reach the kart. Send again or use the real board",
   }[m.status];
   setText("msg-status", text);
-  el.className = `msg-status ${m.status === "acknowledged" ? "ok-text" : m.status === "failed" ? "danger-text" : ""}`;
+  el.className = `msg-status ${m.status === "acknowledged" ? "ok" : m.status === "failed" ? "danger" : ""}`;
 }
 
 // ---------- drawing ----------
@@ -386,18 +388,15 @@ function fitCanvas(canvas) {
   return { ctx, w: rect.width, h: rect.height };
 }
 
-function speedColor(f) {
-  const x = Math.max(0, Math.min(1, f)) * (SPEED_COLORS.length - 1);
-  return SPEED_COLORS[Math.round(x)];
-}
-
+// Earlier laps in quiet grey, this lap in team red, the kart as a red dot.
 function drawTrack() {
   const { ctx, w, h } = fitCanvas($("track"));
   const pts = view.trail;
+  const mono = `12px ${cssVar("--font-mono")}`;
   if (pts.length < 2) {
-    ctx.fillStyle = cssVar("--text-2");
-    ctx.font = "14px system-ui, sans-serif";
-    ctx.fillText("Waiting for GPS…", 4, 20);
+    ctx.fillStyle = cssVar("--text-3");
+    ctx.font = `14px ${cssVar("--font-ui")}`;
+    ctx.fillText("Waiting for GPS", 0, 20);
     return;
   }
   // GPS degrees -> meters around the first point, then fit to the canvas.
@@ -410,39 +409,60 @@ function drawTrack() {
     minX = Math.min(minX, x); maxX = Math.max(maxX, x);
     minY = Math.min(minY, y); maxY = Math.max(maxY, y);
   }
-  const pad = 18;
+  const pad = 24;
   const scale = Math.min((w - 2 * pad) / Math.max(maxX - minX, 1), (h - 2 * pad) / Math.max(maxY - minY, 1));
   const offX = (w - (maxX - minX) * scale) / 2;
   const offY = (h - (maxY - minY) * scale) / 2;
   const px = ([x, y]) => [offX + (x - minX) * scale, h - (offY + (y - minY) * scale)];
 
-  // Scale colors to the typical speed range, so a standing start or one
-  // odd reading doesn't wash the whole map out.
-  const speeds = pts.map((p) => p[2]).sort((a, b) => a - b);
-  const vMin = speeds[Math.floor(speeds.length * 0.05)];
-  const vMax = speeds[Math.floor(speeds.length * 0.95)];
-  setText("legend-min", `${vMin.toFixed(0)} km/h`);
-  setText("legend-max", `${vMax.toFixed(0)} km/h`);
-
-  ctx.lineWidth = 5;
-  ctx.lineCap = "round";
-  for (let i = 1; i < xy.length; i++) {
-    if (Math.hypot(xy[i][0] - xy[i - 1][0], xy[i][1] - xy[i - 1][1]) > 50) continue;  // GPS jump
-    const [x1, y1] = px(xy[i - 1]);
-    const [x2, y2] = px(xy[i]);
-    ctx.strokeStyle = speedColor((pts[i][2] - vMin) / Math.max(vMax - vMin, 1));
-    ctx.globalAlpha = 0.3 + 0.7 * (i / xy.length);  // older laps fade
+  const currentLap = view.snap.latest ? view.snap.latest.lap : pts[pts.length - 1][3];
+  const trace = (from, to, color, width, alpha) => {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.globalAlpha = alpha;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
     ctx.beginPath();
-    ctx.moveTo(x1, y1);
-    ctx.lineTo(x2, y2);
+    for (let i = from; i < to; i++) {
+      const jump = i > from && Math.hypot(xy[i][0] - xy[i - 1][0], xy[i][1] - xy[i - 1][1]) > 50;
+      const [x, y] = px(xy[i]);
+      if (i === from || jump) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
     ctx.stroke();
+    ctx.globalAlpha = 1;
+  };
+
+  let firstOfLap = pts.findIndex((p) => p[3] === currentLap);
+  if (firstOfLap < 0) firstOfLap = pts.length;
+  if (firstOfLap > 1) trace(0, Math.min(firstOfLap + 1, pts.length), cssVar("--text-3"), 2, 0.45);
+  if (pts.length - firstOfLap > 1) trace(firstOfLap, pts.length, cssVar("--accent"), 4, 1);
+
+  // Where this lap began: a short tick across the track, labelled.
+  if (firstOfLap > 0 && firstOfLap < pts.length - 1) {
+    const [sx, sy] = px(xy[firstOfLap]);
+    const [nx, ny] = px(xy[firstOfLap + 1]);
+    const len = Math.hypot(nx - sx, ny - sy) || 1;
+    const ux = -(ny - sy) / len;
+    const uy = (nx - sx) / len;
+    ctx.strokeStyle = cssVar("--text");
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(sx - ux * 10, sy - uy * 10);
+    ctx.lineTo(sx + ux * 10, sy + uy * 10);
+    ctx.stroke();
+    ctx.fillStyle = cssVar("--text-2");
+    ctx.font = mono;
+    // Label on whichever side of the tick has room, kept inside the canvas.
+    const side = sx + ux * 14 + 40 > w ? -1 : 1;
+    const lx = Math.max(0, Math.min(w - 40, sx + side * (Math.abs(ux) * 14 + 6) - (side < 0 ? 36 : 0)));
+    const ly = Math.max(12, Math.min(h - 4, sy + uy * 14 * side + 4));
+    ctx.fillText("Start", lx, ly);
   }
-  ctx.globalAlpha = 1;
 
   const [cx, cy] = px(xy[xy.length - 1]);
   ctx.beginPath();
-  ctx.arc(cx, cy, 8, 0, Math.PI * 2);
-  ctx.fillStyle = cssVar("--text");
+  ctx.arc(cx, cy, 7, 0, Math.PI * 2);
+  ctx.fillStyle = cssVar("--accent");
   ctx.fill();
   ctx.lineWidth = 3;
   ctx.strokeStyle = cssVar("--surface");
@@ -453,32 +473,33 @@ function drawGG() {
   const { ctx, w, h } = fitCanvas($("gg"));
   const cx = w / 2;
   const cy = h / 2;
-  const r = Math.min(w, h) / 2 - 14;
+  const r = Math.min(w, h) / 2 - 16;
   const perG = r / 1.5;  // outer ring = 1.5 G
-  ctx.strokeStyle = cssVar("--track-bg");
-  ctx.fillStyle = cssVar("--text-2");
-  ctx.font = "11px system-ui, sans-serif";
+  ctx.strokeStyle = cssVar("--line-strong");
+  ctx.fillStyle = cssVar("--text-3");
+  ctx.font = `11px ${cssVar("--font-mono")}`;
   ctx.lineWidth = 1;
   for (const g of [0.5, 1.0, 1.5]) {
     ctx.beginPath();
     ctx.arc(cx, cy, g * perG, 0, Math.PI * 2);
     ctx.stroke();
-    ctx.fillText(`${g}G`, cx + g * perG * 0.71 + 3, cy - g * perG * 0.71);
   }
   ctx.beginPath();
   ctx.moveTo(cx - r, cy); ctx.lineTo(cx + r, cy);
   ctx.moveTo(cx, cy - r); ctx.lineTo(cx, cy + r);
   ctx.stroke();
-  ctx.fillText("accel", cx + 4, cy - r + 10);
-  ctx.fillText("brake", cx + 4, cy + r - 2);
+  ctx.fillText("1.5 G", cx + r + 4 > w - 32 ? cx + 4 : cx + r + 4, cy - 4);
+  ctx.font = `12px ${cssVar("--font-ui")}`;
+  ctx.fillText("Accel", cx + 6, cy - r + 10);
+  ctx.fillText("Brake", cx + 6, cy + r - 2);
 
-  const trailColor = cssVar("--text-2");
+  const history = cssVar("--text-3");
   view.gHistory.forEach(([lat, long], i) => {
     const last = i === view.gHistory.length - 1;
-    ctx.globalAlpha = last ? 1 : 0.12 + 0.45 * (i / view.gHistory.length);
+    ctx.globalAlpha = last ? 1 : 0.15 + 0.45 * (i / view.gHistory.length);
     ctx.beginPath();
-    ctx.arc(cx - lat * perG, cy - long * perG, last ? 7 : 4, 0, Math.PI * 2);
-    ctx.fillStyle = last ? cssVar("--text") : trailColor;
+    ctx.arc(cx - lat * perG, cy - long * perG, last ? 6 : 3, 0, Math.PI * 2);
+    ctx.fillStyle = last ? cssVar("--accent") : history;
     ctx.fill();
   });
   ctx.globalAlpha = 1;
@@ -517,8 +538,8 @@ $("freeze").addEventListener("click", () => setFrozen(!view.frozen));
 function setTheme(theme) {
   document.documentElement.dataset.theme = theme;
   const b = $("theme-toggle");
-  b.innerHTML = theme === "sun" ? `${icon("moon")}<span>Dark mode</span>` : `${icon("sun")}<span>Sun mode</span>`;
-  b.setAttribute("aria-label", theme === "sun" ? "Switch to dark mode" : "Switch to Sun mode (high contrast)");
+  b.innerHTML = theme === "sun" ? `${icon("moon")}<span>Dark</span>` : `${icon("sun")}<span>Sun mode</span>`;
+  b.setAttribute("aria-label", theme === "sun" ? "Switch to dark mode" : "Switch to Sun mode, high contrast for daylight");
   b.title = b.getAttribute("aria-label");
   try { localStorage.setItem("pit-theme", theme); } catch (e) { /* private mode */ }
   if (view.snap) { drawTrack(); drawGG(); }
@@ -527,12 +548,22 @@ $("theme-toggle").addEventListener("click", () => {
   setTheme(document.documentElement.dataset.theme === "sun" ? "dark" : "sun");
 });
 
+// Use the team logo file when it's in the static folder, else keep the text wordmark.
+function loadLogo(i = 0) {
+  if (i >= LOGO_FILES.length) return;
+  const img = new Image();
+  img.alt = "Wes Engg";
+  img.onload = () => $("logo").replaceChildren(img);
+  img.onerror = () => loadLogo(i + 1);
+  img.src = LOGO_FILES[i];
+}
+
 let savedTheme = "dark";
 try { savedTheme = localStorage.getItem("pit-theme") || "dark"; } catch (e) { /* private mode */ }
 setTheme(savedTheme);
 setFrozen(false);
+loadLogo();
 
-// Edge shadow under the translucent header only once content scrolls beneath it.
 window.addEventListener("scroll", () => {
   $("topbar").classList.toggle("scrolled", window.scrollY > 4);
 }, { passive: true });

@@ -3,115 +3,127 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Pit Wall</title>
+  <title>Pit wall – Wes Engg</title>
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
   <header class="topbar" id="topbar">
     <div class="brand">
-      <span class="brand-mark" aria-hidden="true"></span>
-      <span>Pit Wall</span>
-      <span class="session" id="session"></span>
-      <span class="chip chip-frozen" id="frozen-chip" hidden>Display frozen</span>
+      <!-- Logo slot: replaced by the real Wes Engg logo file once we have it -->
+      <span class="logo" id="logo">Wes Engg</span>
+      <span class="divider" aria-hidden="true"></span>
+      <span class="product">Pit wall</span>
+      <span class="meta" id="session"></span>
     </div>
-    <div class="link-pill" id="link"><span class="dot" aria-hidden="true"></span><span id="link-text">Connecting…</span></div>
+    <div class="link" id="link">
+      <span class="dot" aria-hidden="true"></span>
+      <span id="link-text">Connecting</span>
+      <span class="meta mono" id="link-age"></span>
+    </div>
     <span class="sr-only" id="link-announce" role="status" aria-atomic="true"></span>
-    <div class="link-stats" id="link-stats"></div>
+    <div class="link-stats meta" id="link-stats"></div>
     <div class="spacer"></div>
-    <span class="source" id="source"></span>
-    <button id="freeze" class="tool" type="button" aria-pressed="false"></button>
-    <button id="theme-toggle" class="tool" type="button"></button>
+    <span class="meta" id="source"></span>
+    <span class="tag" id="frozen-chip" hidden>Frozen</span>
+    <button id="freeze" class="btn" type="button" aria-pressed="false"></button>
+    <button id="theme-toggle" class="btn" type="button"></button>
   </header>
 
-  <div class="alert-strip" id="alerts" role="status" aria-live="polite"></div>
+  <div class="alerts" id="alerts" role="status" aria-live="polite"></div>
 
   <main class="grid">
-    <section class="card timing" aria-labelledby="h-timing">
-      <div class="card-head">
-        <h2 id="h-timing">Lap</h2>
-        <span class="lap-num" id="lap">–</span>
-      </div>
-      <div class="hero-num" id="current-lap">–</div>
-      <dl class="stats3">
-        <div><dt>Last</dt><dd id="last-lap">–</dd></div>
-        <div><dt>Best</dt><dd id="best-lap" class="best-text">–</dd></div>
-        <div><dt>Speed</dt><dd><span id="speed">–</span> <small>km/h</small></dd></div>
+    <section class="panel timing" aria-labelledby="h-timing">
+      <h2 class="panel-title" id="h-timing">Lap <span id="lap">–</span><span class="of" id="lap-of"></span></h2>
+      <div class="clock mono" id="current-lap">–</div>
+      <dl class="figures three">
+        <div><dt>Last</dt><dd class="mono" id="last-lap">–</dd></div>
+        <div><dt>Fastest</dt><dd class="mono" id="best-lap">–</dd></div>
+        <div><dt>Speed</dt><dd><span class="mono" id="speed">–</span> <span class="unit">km/h</span></dd></div>
       </dl>
     </section>
 
-    <section class="card battery" aria-labelledby="h-battery">
-      <div class="card-head">
-        <h2 id="h-battery">Battery</h2>
-        <span class="chip" id="charge-state"></span>
-      </div>
-      <div class="charge-row">
-        <div class="hero-num" id="charge">–</div>
-        <dl class="stats-col">
-          <div><dt>Voltage</dt><dd id="volts">–</dd></div>
-          <div><dt>Current</dt><dd id="amps">–</dd></div>
-          <div><dt>Power</dt><dd id="power">–</dd></div>
-        </dl>
+    <section class="panel battery" aria-labelledby="h-battery">
+      <h2 class="panel-title" id="h-battery">Battery</h2>
+      <div class="charge-line">
+        <span class="charge" id="charge">–</span>
+        <span class="state-word" id="charge-state"></span>
       </div>
       <div class="meter" aria-hidden="true"><div class="meter-fill" id="charge-bar"></div></div>
-      <div class="temps" id="temps"></div>
+      <dl class="figures three compact">
+        <div><dt>Voltage</dt><dd class="mono" id="volts">–</dd></div>
+        <div><dt>Current</dt><dd class="mono" id="amps">–</dd></div>
+        <div><dt>Power</dt><dd class="mono" id="power">–</dd></div>
+      </dl>
+      <table class="temps" aria-label="Temperatures">
+        <tbody id="temps"></tbody>
+      </table>
     </section>
 
-    <section class="card strategy" aria-labelledby="h-strategy">
-      <div class="card-head"><h2 id="h-strategy">Energy strategy</h2></div>
-      <div class="verdict" id="verdict"><span id="verdict-icon"></span><span id="verdict-text">Collecting data</span></div>
-      <p class="verdict-sub" id="verdict-sub">Needs one full lap to estimate energy use</p>
-      <dl class="stats2">
-        <div><dt>Energy per lap</dt><dd id="wh-lap">–</dd></div>
-        <div><dt>Battery per lap</dt><dd id="pct-lap">–</dd></div>
-        <div><dt>Laps battery can do</dt><dd id="laps-possible">–</dd></div>
-        <div><dt>Laps left in race</dt><dd id="laps-left">–</dd></div>
+    <section class="panel strategy" aria-labelledby="h-strategy">
+      <h2 class="panel-title" id="h-strategy">Energy</h2>
+      <p class="verdict" id="verdict"><span id="verdict-icon"></span><span id="verdict-text">Needs one full lap</span></p>
+      <p class="verdict-sub" id="verdict-sub"></p>
+      <dl class="figures two">
+        <div><dt>Per lap</dt><dd class="mono" id="wh-lap">–</dd></div>
+        <div><dt>Battery per lap</dt><dd class="mono" id="pct-lap">–</dd></div>
+        <div><dt>Laps left in battery</dt><dd class="mono" id="laps-possible">–</dd></div>
+        <div><dt>Laps left in race</dt><dd class="mono" id="laps-left">–</dd></div>
       </dl>
       <div class="inputs">
         <label for="race-laps">Race laps<input id="race-laps" type="number" min="1" max="999" inputmode="numeric"></label>
-        <label for="pack-wh">Pack size (Wh)<input id="pack-wh" type="number" min="1" step="10" inputmode="numeric"></label>
+        <label for="pack-wh">Pack size, Wh<input id="pack-wh" type="number" min="1" step="10" inputmode="numeric"></label>
       </div>
     </section>
 
-    <section class="card map" aria-labelledby="h-map">
-      <div class="card-head">
-        <h2 id="h-map">Track</h2>
-        <div class="legend" aria-label="Speed color scale">
-          <span id="legend-min">slow</span><span class="scale" aria-hidden="true"></span><span id="legend-max">fast</span>
+    <section class="panel map" aria-labelledby="h-map">
+      <div class="panel-head">
+        <h2 class="panel-title" id="h-map">Track</h2>
+        <div class="legend">
+          <span><i class="swatch current" aria-hidden="true"></i>This lap</span>
+          <span><i class="swatch earlier" aria-hidden="true"></i>Earlier laps</span>
         </div>
       </div>
-      <canvas id="track" role="img" aria-label="Map of the kart's GPS trail, colored by speed"></canvas>
-    </section>
-
-    <section class="card gforce" aria-labelledby="h-gforce">
-      <div class="card-head"><h2 id="h-gforce">G-force</h2></div>
-      <canvas id="gg" role="img" aria-label="Recent peak cornering and braking G"></canvas>
-      <dl class="stats2 tight">
-        <div><dt>Cornering</dt><dd id="lat-g">–</dd></div>
-        <div><dt>Brake / accel</dt><dd id="long-g">–</dd></div>
-      </dl>
-    </section>
-
-    <section class="card messages" aria-labelledby="h-messages">
-      <div class="card-head"><h2 id="h-messages">Message the driver</h2></div>
-      <div class="msg-primary" id="msg-primary"></div>
-      <div class="msg-sector">
-        <span class="field-label" id="sector-label">Losing time in sector</span>
-        <div class="segmented" id="msg-sector" role="group" aria-labelledby="sector-label"></div>
+      <div class="canvas-wrap">
+        <canvas id="track" role="img" aria-label="Map of the kart's GPS trail. This lap in red, earlier laps in grey"></canvas>
       </div>
-      <ol class="msg-steps" id="msg-steps" aria-label="Message progress">
+    </section>
+
+    <section class="panel gforce" aria-labelledby="h-gforce">
+      <div class="panel-head">
+        <h2 class="panel-title" id="h-gforce">G-force</h2>
+        <dl class="inline-figures">
+          <div><dt>Corner</dt><dd class="mono" id="lat-g">–</dd></div>
+          <div><dt>Brake / accel</dt><dd class="mono" id="long-g">–</dd></div>
+        </dl>
+      </div>
+      <canvas id="gg" role="img" aria-label="Recent peak cornering and braking G, latest in red"></canvas>
+    </section>
+
+    <section class="panel pitboard" aria-labelledby="h-pitboard">
+      <h2 class="panel-title" id="h-pitboard">Pit board</h2>
+      <div class="board" id="board" aria-live="polite">
+        <span class="board-text" id="board-text">—</span>
+      </div>
+      <ol class="steps" id="msg-steps" aria-label="Message progress">
         <li data-step="0">Sent</li>
         <li data-step="1">On screen</li>
         <li data-step="2">Driver OK</li>
       </ol>
-      <p class="msg-status" id="msg-status">No message sent yet</p>
+      <p class="msg-status" id="msg-status">Nothing sent yet</p>
+      <div class="calls" id="msg-primary"></div>
+      <div class="sector">
+        <span class="field-label" id="sector-label">Losing time in sector</span>
+        <div class="sector-buttons" id="msg-sector" role="group" aria-labelledby="sector-label"></div>
+      </div>
     </section>
 
-    <section class="card laps" aria-labelledby="h-laps">
-      <div class="card-head"><h2 id="h-laps">Laps</h2></div>
+    <section class="panel laps" aria-labelledby="h-laps">
+      <h2 class="panel-title" id="h-laps">Laps</h2>
       <div class="table-wrap">
-        <table>
+        <table class="lap-table">
           <thead>
-            <tr><th scope="col">Lap</th><th scope="col">Time</th><th scope="col">Gap to best</th><th scope="col">Energy</th><th scope="col">Battery used</th><th scope="col">Top speed</th></tr>
+            <tr><th scope="col">Lap</th><th scope="col">Time</th><th scope="col">Gap to fastest</th><th scope="col">Energy</th><th scope="col">Battery used</th><th scope="col">Top speed</th></tr>
           </thead>
           <tbody id="lap-rows"><tr><td colspan="6" class="muted">No laps yet</td></tr></tbody>
         </table>
