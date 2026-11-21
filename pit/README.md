@@ -34,13 +34,16 @@ Smaller screens stack the panes and scroll.
   second, % lost, time of day. Freeze holds the numbers still (alerts and the link stay live).
   Sun mode is for daylight.
 - **Alerts:** red for "won't finish", overheating and lost signal; orange for warnings.
-- **Lap:** current lap clock, **live delta to the fastest lap** at the same point on track,
-  this lap's sector times, last and fastest lap.
+- **Lap:** current lap clock, **vs your best lap**: how far ahead (−, green) or behind
+  (+, red) the kart is compared with its own fastest lap at the same point on track
+  (there's only one kart, so it races itself), this lap's sector times, last and fastest lap.
 - **Energy:** Wh per lap (average of the last 3 full laps), laps the battery can still do,
   laps left in the race, and a verdict (On target / Tight / Won't finish).
   Change race laps and pack size right on the page.
 - **Laps:** every lap with its time, sectors S1–S3 and Wh.
-- **Track:** this lap in red, earlier laps in grey, S/F, S2 and S3 marks, the kart as a red dot.
+- **Track:** this lap colored by the IMU's acceleration: green shades when accelerating
+  (brighter = harder), red shades when braking, grey when coasting. Earlier laps in grey,
+  S/F, S2 and S3 marks, and the kart as a white dot.
 - **G-G:** recent peak cornering and braking/accel G, latest in red.
 - **Lap trace:** speed, power and pack voltage against distance into the lap. This lap (red)
   is drawn over the fastest lap (grey), with sector lines and a cursor where the kart is now.
@@ -63,7 +66,8 @@ Every packet received is also saved to `logs/session-<date>-<time>.csv` (not com
 ## Driver view
 
 Open http://localhost:8000/driver (or **Driver view** in the pit wall's top bar) to see what
-the kart's 2.7 inch screen shows: lap, battery, lap clock, gap to the fastest lap, last and best.
+the kart's 2.7 inch screen shows: lap, battery, lap clock, VS BEST (ahead or behind the kart's
+own fastest lap at this point on track), last and best.
 
 When the engineer sends a call, like **Rain coming**, it pops up on the driver view as soon as
 it reaches the kart over the radio: the screen inverts, the text goes huge, the red LED flashes.

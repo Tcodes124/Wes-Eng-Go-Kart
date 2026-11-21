@@ -181,7 +181,8 @@ class PitState:
 
             point = None
             if t.gps_fix:
-                point = [round(t.lat, 7), round(t.lon, 7), round(t.speed_kmh, 1), t.lap]
+                # [lat, lon, speed, lap, long G]; long G colors the map by acceleration
+                point = [round(t.lat, 7), round(t.lon, 7), round(t.speed_kmh, 1), t.lap, round(t.max_long_g, 2)]
                 self.trail.append(point)
 
             self._check_message(t)

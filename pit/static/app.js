@@ -4,6 +4,24 @@ const $ = (id) => document.getElementById(id);
 const TRAIL_MAX = 1200;
 const STALE_AFTER_S = 1.5;  // no packet for this long: "Stale" before "No signal"
 
+// Track map acceleration steps, by the IMU's longitudinal G (negative = braking).
+// Each step's upper limit and the CSS color it uses; the legend in index.html matches.
+const ACCEL_STEPS = [
+  [-0.45, "--acc-b3"],     // hard braking
+  [-0.20, "--acc-b2"],     // braking
+  [-0.05, "--acc-b1"],     // light braking
+  [0.05, "--acc-0"],       // coasting
+  [0.15, "--acc-a1"],      // light acceleration
+  [0.25, "--acc-a2"],      // accelerating
+  [Infinity, "--acc-a3"],  // hard acceleration
+];
+
+function accelColor(g, palette) {
+  if (g == null) return palette["--acc-0"];
+  for (const [limit, name] of ACCEL_STEPS) if (g <= limit) return palette[name];
+  return palette["--acc-a3"];
+}
+
 // Trace point layout from server.py: [distance_m, lap_ms, speed_kmh, pack_a, power_kw, pack_v]
 const TRACE_CHANNELS = [
   { i: 2, name: "Speed", unit: "km/h", dec: 0 },
@@ -601,7 +619,8 @@ function drawTraces() {
   ctx.textAlign = "left";
 }
 
-// GPS map: earlier laps grey, this lap red, sector starts marked, the kart as a red dot.
+// GPS map: earlier laps grey, this lap colored by acceleration, sector starts marked,
+// the kart as a white dot.
 function drawTrack() {
   const { ctx, w, h } = fitCanvas($("track"));
   const pts = view.trail;
@@ -639,8 +658,22 @@ function drawTrack() {
   };
   let firstOfLap = pts.findIndex((p) => p[3] === currentLap);
   if (firstOfLap < 0) firstOfLap = pts.length;
-  if (firstOfLap > 1) trace(0, Math.min(firstOfLap + 1, pts.length), cssVar("--text-3"), 2, 0.5);
-  if (pts.length - firstOfLap > 1) trace(firstOfLap, pts.length, cssVar("--accent"), 3, 1);
+  if (firstOfLap > 1) trace(0, Math.min(firstOfLap + 1, pts.length), cssVar("--text-3"), 2, 0.3);
+
+  // This lap, one segment at a time, each in the color of its acceleration step.
+  const palette = Object.fromEntries(ACCEL_STEPS.map(([, name]) => [name, cssVar(name)]));
+  ctx.lineWidth = 4;
+  ctx.lineCap = "round";
+  for (let i = firstOfLap + 1; i < pts.length; i++) {
+    if (Math.hypot(xy[i][0] - xy[i - 1][0], xy[i][1] - xy[i - 1][1]) > 50) continue;  // GPS jump
+    const [x1, y1] = px(xy[i - 1]);
+    const [x2, y2] = px(xy[i]);
+    ctx.strokeStyle = accelColor(pts[i][4], palette);
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+  }
 
   // Sector starts, placed by distance along the last complete lap in the trail.
   const lapPts = [];
@@ -675,12 +708,13 @@ function drawTrack() {
     }
   }
 
+  // The kart: white with a dark ring, so it never reads as a braking zone.
   const [cx, cy] = px(xy[xy.length - 1]);
   ctx.beginPath();
   ctx.arc(cx, cy, 6, 0, Math.PI * 2);
-  ctx.fillStyle = cssVar("--accent");
+  ctx.fillStyle = cssVar("--text");
   ctx.fill();
-  ctx.lineWidth = 2;
+  ctx.lineWidth = 2.5;
   ctx.strokeStyle = cssVar("--panel");
   ctx.stroke();
 }

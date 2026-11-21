@@ -37,7 +37,7 @@
         <div class="tile-body">
           <div class="clock mono" id="current-lap">–</div>
           <div class="delta-row">
-            <span class="label">Delta to fastest</span>
+            <span class="label" title="Ahead (−, green) or behind (+, red) your own fastest lap at this point on track">vs your best lap</span>
             <span class="delta mono" id="delta">–</span>
           </div>
           <div class="sectors" id="cur-sectors" aria-label="This lap's sector times">
@@ -85,10 +85,23 @@
       <div class="row">
         <section class="tile map" aria-labelledby="h-map">
           <h2 class="tile-head" id="h-map">Track
-            <span class="legend"><i class="swatch cur"></i>This lap <i class="swatch earlier"></i>Earlier laps</span>
+            <span class="legend" aria-label="This lap colored by acceleration, from hard braking in bright red to hard acceleration in bright green">
+              Braking
+              <span class="accel-steps" aria-hidden="true">
+                <i style="background: var(--acc-b3)" title="Hard braking, beyond −0.45 G"></i>
+                <i style="background: var(--acc-b2)" title="Braking, −0.45 to −0.20 G"></i>
+                <i style="background: var(--acc-b1)" title="Light braking, −0.20 to −0.05 G"></i>
+                <i style="background: var(--acc-0)" title="Coasting or steady speed, within ±0.05 G"></i>
+                <i style="background: var(--acc-a1)" title="Light acceleration, 0.05 to 0.15 G"></i>
+                <i style="background: var(--acc-a2)" title="Accelerating, 0.15 to 0.25 G"></i>
+                <i style="background: var(--acc-a3)" title="Hard acceleration, above 0.25 G"></i>
+              </span>
+              Accel
+            </span>
+            <span class="legend"><i class="swatch earlier"></i>Earlier laps</span>
           </h2>
           <div class="tile-body canvas-box">
-            <canvas id="track" role="img" aria-label="Track map from GPS. This lap in red, earlier laps in grey, sector marks S1 and S2"></canvas>
+            <canvas id="track" role="img" aria-label="Track map from GPS. This lap colored by acceleration, green accelerating and red braking; earlier laps in grey; sector marks; the kart as a white dot"></canvas>
           </div>
         </section>
         <section class="tile gforce" aria-labelledby="h-gforce">

@@ -86,6 +86,7 @@ class KartSimulator:
     AMBIENT = 24.0
     ACCEL, BRAKE = 3.2, 7.0  # m/s^2
     P_MAX = 7000.0  # motor controller power limit, watts
+    JERK = 12.0  # m/s^3: how fast the driver squeezes on and off the brake and throttle
 
     # How each acknowledged message changes the driver's pace.
     PACE_EFFECT = {1: 1.04, 2: 0.90, 3: 0.90, 4: 0.93, 5: None, 9: 0.92}  # 9 RAIN: backs off
@@ -105,6 +106,7 @@ class KartSimulator:
         """Fully charged kart at the start line, as if it was just switched on."""
         self.t = 0.0
         self.flat_since = None
+        self.flat = False  # battery ran out; stays True until the next session
         self.dist = 0.0
         self.speed = 0.0
         self.lap = 1
@@ -119,6 +121,7 @@ class KartSimulator:
 
         self.pace = self.rng.uniform(0.96, 1.0)
         self.pace_effect = 1.0
+        self.accel = 0.0
         self.max_lat = 0.0
         self.max_long = 0.0
 
@@ -133,19 +136,25 @@ class KartSimulator:
         with self.lock:
             tr = self.track
             i = tr.index_at(self.dist)
-            target = tr.v[i] * self.pace * self.pace_effect
-            if self.soc <= 0:
-                target = 0.0  # flat battery: coast to a stop
             v = self.speed
+            # Like a driver, look a little ahead and ease toward the speed the track allows.
+            ahead = tr.index_at(self.dist + v * 0.4)
+            target = min(tr.v[i], tr.v[ahead]) * self.pace * self.pace_effect
+            if self.soc <= 0:
+                self.flat = True  # braking regen can't revive it
+            if self.flat:
+                target = 0.0  # flat battery: coast to a stop
             resist = self.CRR * self.MASS * G * v + 0.5 * self.RHO * self.CDA * v ** 3
-            if target > v:
-                a = min(self.ACCEL, (target - v) / dt)
+            a = max(-self.BRAKE, min(self.ACCEL, (target - v) * 3.0))
+            if a > 0 and v > 0.5 and (self.MASS * a * v + resist) / self.EFF > self.P_MAX:
                 # The motor controller caps power, so acceleration fades at speed.
-                if v > 0.5 and (self.MASS * a * v + resist) / self.EFF > self.P_MAX:
-                    a = (self.P_MAX * self.EFF - resist) / (self.MASS * v)
-            else:
-                a = max(-self.BRAKE, (target - v) / dt)
+                a = (self.P_MAX * self.EFF - resist) / (self.MASS * v)
+            # Squeeze on and off the pedals instead of switching instantly.
+            a = max(self.accel - self.JERK * dt, min(self.accel + self.JERK * dt, a))
+            self.accel = a
             self.speed = max(0.0, v + a * dt)
+            if target == 0 and self.speed < 0.2:
+                self.speed = self.accel = 0.0  # rolled to a stop
             self.dist += self.speed * dt
             self.t += dt
             v = self.speed
@@ -187,7 +196,7 @@ class KartSimulator:
 
             # Flat battery: sit for 10 s, then start a new session on a full charge.
             # The kart's uptime resets, which tells the pit a new session began.
-            if self.soc <= 0 and self.speed == 0:
+            if self.flat and self.speed == 0:
                 if self.flat_since is None:
                     self.flat_since = self.t
                 elif self.t - self.flat_since > 10:
