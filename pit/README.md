@@ -60,6 +60,22 @@ fastest lap at the same distance. Once the kart times sectors with GPS lines
 
 Every packet received is also saved to `logs/session-<date>-<time>.csv` (not committed to git).
 
+## Driver view
+
+Open http://localhost:8000/driver (or **Driver view** in the pit wall's top bar) to see what
+the kart's 2.7 inch screen shows: lap, battery, lap clock, gap to the fastest lap, last and best.
+
+When the engineer sends a call, like **Rain coming**, it pops up on the driver view as soon as
+it reaches the kart over the radio: the screen inverts, the text goes huge, the red LED flashes.
+It stays until the driver presses **OK**, and the pit wall then shows "Driver confirmed".
+
+- **With the simulator,** the OK button (or the space bar) is the driver's steering-wheel
+  button. While a driver view is open, the pretend driver waits for you to press it;
+  with no driver view open, it confirms by itself after a couple of seconds.
+- **With the real kart,** the driver view is a preview of what the kart's screen should be
+  showing, worked out from the radio data. The real driver confirms with the button on
+  the wheel, so OK is turned off on the page.
+
 ## Team logo
 
 Save the Wes Engg logo as `static/logo.svg` (best) or `static/logo.png`. The page picks it up
@@ -99,5 +115,8 @@ The ESP32 + LoRa board in the pit just passes packets between the radio and the 
   the message, and **bits 4–7 = the low 4 bits of the last `msg_id` the kart received.**
   That echo is how the pit knows a message arrived. Because it's 4 bits, `msg_id` cycles 1–15.
 - Driver message codes: 1 PUSH, 2 SAVE BATT, 3 PIT, 4 TEMP HIGH, 5 GOOD LAP,
-  6/7/8 = losing time in sector 1/2/3.
+  6/7/8 = losing time in sector 1/2/3, 9 RAIN (show a rain icon with it).
+- When a call arrives: invert the whole screen, show the text huge with "PRESS OK", flash the
+  alert LED, and keep it there until the driver presses the OK button. Then set the ack bit.
+  `static/driver.html` shows exactly this, so use it as the reference for the screen code.
 - `last_lap_ms` / `best_lap_ms` are 0 until the first lap is completed.

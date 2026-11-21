@@ -38,6 +38,7 @@ FLAG_MSG_ACK = 0x04  # driver pressed the button for the message echoed below
 MSG_ECHO_SHIFT = 4
 
 # Preset driver messages. architecture.md 6.3 (sector codes are one per sector).
+# The kart firmware needs the same table to know what to show for each code.
 DRIVER_MESSAGES = {
     1: "PUSH",
     2: "SAVE BATT",
@@ -47,6 +48,7 @@ DRIVER_MESSAGES = {
     6: "SECTOR 1",
     7: "SECTOR 2",
     8: "SECTOR 3",
+    9: "RAIN",
 }
 
 _U16 = 0xFFFF

@@ -12,7 +12,10 @@ const TRACE_CHANNELS = [
 ];
 
 // Kart display codes -> button labels in plain words. The board shows the code itself.
-const CALL_LABELS = { "PUSH": "Push", "SAVE BATT": "Save battery", "PIT": "Pit", "TEMP HIGH": "Temp high", "GOOD LAP": "Good lap" };
+const CALL_LABELS = {
+  "PUSH": "Push", "SAVE BATT": "Save battery", "PIT": "Pit", "TEMP HIGH": "Temp high", "GOOD LAP": "Good lap",
+  "RAIN": "Rain coming",
+};
 
 const ICON_PATHS = {
   check: '<path d="M20 6 9 17l-5-5"/>',

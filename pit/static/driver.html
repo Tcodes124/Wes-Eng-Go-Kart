@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Driver display – Wes Engg</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/driver.css">
+</head>
+<body>
+  <main class="stage">
+    <div class="device">
+      <div class="device-top">
+        <span class="led" id="led" aria-hidden="true"></span>
+        <span class="device-name">Wes Engg</span>
+        <span class="radio" id="radio">–</span>
+      </div>
+
+      <!-- 400 x 240 memory LCD, as in architecture.md section 6 -->
+      <div class="screen" id="screen">
+        <div class="normal" id="normal">
+          <div class="line top"><span>LAP <b id="lap">–</b></span><span>BATT <b id="batt">–</b></span></div>
+          <div class="clock" id="clock">–</div>
+          <div class="gap">GAP <b id="gap">–</b></div>
+          <div class="line bottom"><span>LAST <b id="last">–</b></span><span>BEST <b id="best">–</b></span></div>
+        </div>
+        <div class="call" id="call" hidden>
+          <svg class="call-icon" id="call-icon" viewBox="0 0 24 16" aria-hidden="true" hidden>
+            <!-- rain: a blocky cloud with drops, drawn like LCD pixels -->
+            <path d="M6 8h12v-2h-2v-2h-2v-2h-4v2h-2v2h-2v2h0zM4 8h16v2h-16z"/>
+            <path d="M6 12h2v2h-2zM11 12h2v2h-2zM16 12h2v2h-2zM8 14h2v2h-2zM13 14h2v2h-2z"/>
+          </svg>
+          <div class="call-text" id="call-text"></div>
+          <div class="call-hint">PRESS OK</div>
+        </div>
+      </div>
+
+      <div class="device-bottom">
+        <button class="ok" id="ok" type="button" aria-label="OK button on the steering wheel">OK</button>
+      </div>
+    </div>
+
+    <div class="notes">
+      <p class="announce" id="announce" role="status" aria-live="assertive"></p>
+      <p id="caption">Preview of the 2.7 inch screen on the kart.</p>
+      <p><a href="/">Pit wall</a></p>
+    </div>
+  </main>
+  <script src="/static/driver.js"></script>
+</body>
+</html>

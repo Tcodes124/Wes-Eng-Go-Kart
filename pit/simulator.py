@@ -88,7 +88,7 @@ class KartSimulator:
     P_MAX = 7000.0  # motor controller power limit, watts
 
     # How each acknowledged message changes the driver's pace.
-    PACE_EFFECT = {1: 1.04, 2: 0.90, 3: 0.90, 4: 0.93, 5: None}
+    PACE_EFFECT = {1: 1.04, 2: 0.90, 3: 0.90, 4: 0.93, 5: None, 9: 0.92}  # 9 RAIN: backs off
 
     def __init__(self, seed=None):
         self.rng = random.Random(seed)
@@ -96,6 +96,9 @@ class KartSimulator:
         self.lock = threading.Lock()
         self.seq = 0
         self.msg_id = 0
+        # When True the pretend driver presses OK by themselves after a reaction time.
+        # The server turns it off while someone has the driver view open, so a person presses OK.
+        self.auto_ack = True
         self._new_session()
 
     def _new_session(self):
@@ -179,12 +182,8 @@ class KartSimulator:
                 self.lap_start = self.t
                 self.pace = self.rng.uniform(0.96, 1.0)
 
-            if self.ack_due is not None and self.t >= self.ack_due:
-                self.ack_due = None
-                self.msg_ack = True
-                effect = self.PACE_EFFECT.get(self.msg_code, None)
-                if effect is not None:
-                    self.pace_effect = effect
+            if self.auto_ack and self.ack_due is not None and self.t >= self.ack_due:
+                self._acknowledge()
 
             # Flat battery: sit for 10 s, then start a new session on a full charge.
             # The kart's uptime resets, which tells the pit a new session began.
@@ -247,3 +246,18 @@ class KartSimulator:
             self.msg_code = code
             self.msg_ack = False
             self.ack_due = self.t + self.rng.uniform(1.5, 4.0)  # driver reaction time
+
+    def press_ok(self):
+        """The driver pressed the OK button on the steering wheel. True if it cleared a message."""
+        with self.lock:
+            if not self.msg_id or self.msg_ack:
+                return False
+            self._acknowledge()
+            return True
+
+    def _acknowledge(self):
+        self.ack_due = None
+        self.msg_ack = True
+        effect = self.PACE_EFFECT.get(self.msg_code, None)
+        if effect is not None:
+            self.pace_effect = effect

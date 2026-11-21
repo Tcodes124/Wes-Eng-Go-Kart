@@ -128,6 +128,9 @@ class PitState:
         self.next_msg_id = 1
         self.clients = []
 
+        self.driver_views = 0  # browsers showing /driver
+        self.press_ok = None   # set by the simulator; the real kart has its own button
+
     # --- incoming packets -------------------------------------------------
 
     def on_raw_uplink(self, payload):
@@ -370,6 +373,8 @@ class PitState:
             "config": self.config,
             "timing": self._live_timing(),
             "raw_hex": self.last_raw_hex,
+            "driver_views": self.driver_views,
+            "driver_ok_here": self.press_ok is not None,
         }
         if include_trail:
             snap["trail"] = list(self.trail)
@@ -389,6 +394,10 @@ class PitState:
                 self.config["pack_capacity_wh"] = max(1.0, float(changes["pack_capacity_wh"]))
         self.publish("update", self.snapshot())
         return self.config
+
+    def add_driver_view(self, change):
+        with self.lock:
+            self.driver_views = max(0, self.driver_views + change)
 
     def set_source_status(self, status):
         with self.lock:
@@ -443,6 +452,7 @@ class SimulatedSource(threading.Thread):
         self.sim = KartSimulator()
         self.rng = random.Random()
         state.transmit = self.send
+        state.press_ok = self.sim.press_ok  # the driver view's OK button presses the fake kart's button
 
     def run(self):
         self.state.set_source_status("simulator running")
@@ -451,6 +461,8 @@ class SimulatedSource(threading.Thread):
         next_packet = 0.0
         start = time.monotonic()
         while True:
+            # While someone has the driver view open, a person presses OK instead of the fake driver.
+            self.sim.auto_ack = self.state.driver_views == 0
             self.sim.step(dt)
             sim_time += dt
             if sim_time >= next_packet:
@@ -522,6 +534,8 @@ class Handler(BaseHTTPRequestHandler):
         path = self.path.split("?", 1)[0]
         if path == "/":
             return self._file("index.html")
+        if path == "/driver":
+            return self._file("driver.html")
         if path.startswith("/static/"):
             return self._file(path[len("/static/"):])
         if path == "/api/logo":
@@ -532,7 +546,7 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/state":
             return self._json(self.state.snapshot(include_trail=True))
         if path == "/events":
-            return self._events()
+            return self._events(driver="role=driver" in self.path)
         self.send_error(404)
 
     def do_POST(self):
@@ -554,6 +568,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(self.state.update_config(body))
             except (TypeError, ValueError):
                 return self._json({"error": "bad config value"}, 400)
+        if self.path == "/api/driver/ok":
+            if self.state.press_ok is None:
+                return self._json({"error": "The real kart confirms with its own steering-wheel button"}, 409)
+            return self._json({"cleared": self.state.press_ok()})
         self.send_error(404)
 
     def _file(self, name):
@@ -577,9 +595,11 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def _events(self):
+    def _events(self, driver=False):
         """Server-Sent Events: one long response the browser reads updates from."""
         q = self.state.subscribe()
+        if driver:
+            self.state.add_driver_view(1)
         try:
             self.send_response(200)
             self.send_header("Content-Type", "text/event-stream")
@@ -597,6 +617,8 @@ class Handler(BaseHTTPRequestHandler):
             pass
         finally:
             self.state.unsubscribe(q)
+            if driver:
+                self.state.add_driver_view(-1)
 
     def _send_event(self, event, text):
         self.wfile.write(("event: %s\ndata: %s\n\n" % (event, text)).encode())

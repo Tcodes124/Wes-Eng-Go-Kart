@@ -83,6 +83,19 @@ class SimulatorTests(unittest.TestCase):
         self.assertEqual(t.lap, 1)
         self.assertLess(t.uptime_ms, 30000)
 
+    def test_message_waits_for_ok_when_auto_ack_is_off(self):
+        sim = KartSimulator(seed=3)
+        sim.auto_ack = False  # someone has the driver view open
+        sim.receive(tl.encode_driver_message(4, 9))  # RAIN
+        for _ in range(int(8 / 0.02)):
+            sim.step(0.02)
+        t = sim.make_telemetry()
+        self.assertEqual(t.msg_echo, 4)   # it reached the kart's screen
+        self.assertFalse(t.msg_ack)       # but nobody pressed OK yet
+        self.assertTrue(sim.press_ok())
+        self.assertTrue(sim.make_telemetry().msg_ack)
+        self.assertFalse(sim.press_ok())  # nothing left to clear
+
     def test_driver_acknowledges_message(self):
         sim = KartSimulator(seed=2)
         sim.receive(tl.encode_driver_message(5, 2))

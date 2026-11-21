@@ -1,0 +1,126 @@
+/* Driver display preview: the kart's 400 x 240 reflective memory LCD (architecture.md 6),
+   its alert LED and the steering-wheel OK button. One ink on a grey-green reflective
+   panel; a call from the pit inverts the whole screen so it can't be missed. */
+
+:root {
+  color-scheme: dark;
+  --room: #0c0c0d;
+  --bezel: #18181a;
+  --bezel-edge: #2a2a2e;
+  --lcd: #c3c6bb;      /* reflective LCD panel */
+  --ink: #1b1d19;      /* LCD pixels */
+  --led-off: #3b1515;
+  --led-on: #ff2b2b;
+  --text: #e6e6e8;
+  --text-3: #75757d;
+  --lcd-font: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--room);
+  color: var(--text);
+  font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.stage {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 20px;
+  min-height: 100vh;
+  padding: 24px 16px;
+}
+
+/* ---------- The physical unit ---------- */
+
+.device {
+  width: min(720px, 100%);
+  padding: 14px 18px 18px;
+  background: var(--bezel);
+  border: 1px solid var(--bezel-edge);
+  border-radius: 14px;
+}
+.device-top { display: flex; align-items: center; gap: 10px; height: 24px; margin-bottom: 10px; font-size: 12px; color: var(--text-3); }
+.device-name { font-weight: 600; color: var(--text-3); }
+.radio { margin-left: auto; font-family: var(--lcd-font); }
+
+.led { width: 12px; height: 12px; border-radius: 50%; background: var(--led-off); border: 1px solid #000; }
+.led.on { background: var(--led-on); box-shadow: 0 0 10px var(--led-on); }
+.led.blink { animation: blink 0.5s steps(1) infinite; }
+@keyframes blink { 50% { background: var(--led-off); box-shadow: none; } }
+
+/* ---------- The LCD, 5:3 like the real 400 x 240 panel ---------- */
+
+.screen {
+  container-type: inline-size;
+  position: relative;
+  aspect-ratio: 5 / 3;
+  overflow: hidden;
+  background: var(--lcd);
+  color: var(--ink);
+  border: 2px solid #000;
+  font-family: var(--lcd-font);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.normal { display: grid; grid-template-rows: auto 1fr auto auto; height: 100%; padding: 4cqw 5cqw; }
+.line { display: flex; justify-content: space-between; font-size: 6.5cqw; white-space: nowrap; }
+.line.bottom { font-size: 5.6cqw; }
+.line b { font-weight: 700; }
+.clock { display: grid; align-items: center; font-size: 21cqw; letter-spacing: -0.03em; }
+.gap { margin: 0 0 4cqw; font-size: 10cqw; }
+.gap b { font-weight: 700; }
+
+/* A call from the pit: whole screen inverted, huge text */
+.call {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 3cqw;
+  background: var(--ink);
+  color: var(--lcd);
+  text-align: center;
+}
+.call-icon { width: 22cqw; height: auto; fill: currentColor; }
+.call-text { font-size: 18cqw; letter-spacing: 0.02em; white-space: nowrap; }
+.call-hint { font-size: 5cqw; opacity: 0.75; }
+
+/* ---------- Steering-wheel button ---------- */
+
+.device-bottom { display: flex; justify-content: center; margin-top: 16px; }
+.ok {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: 2px solid #000;
+  background: #2b2b2f;
+  color: var(--text);
+  font: 700 16px var(--lcd-font);
+  cursor: pointer;
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.5);
+  transition: transform 100ms ease-out, background-color 140ms ease-out;
+}
+.ok:hover:not(:disabled) { background: #333338; }
+.ok:active:not(:disabled) { transform: translateY(2px); box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.5); }
+.ok:disabled { cursor: not-allowed; opacity: 0.45; }
+.ok:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+
+/* ---------- Notes under the unit ---------- */
+
+.notes { width: min(720px, 100%); color: var(--text-3); font-size: 13px; }
+.notes p { margin: 0 0 6px; }
+.notes a { color: var(--text); }
+.announce { color: var(--text); min-height: 20px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .led.blink { animation: none; }
+  .ok { transition: none; }
+}
