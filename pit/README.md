@@ -26,22 +26,37 @@ Run the tests with `python3 -m unittest -v`.
 
 ## What's on the screen
 
-- **Top bar:** Live / Stale / No signal with seconds since the last packet, packets per second, % lost.
-  Freeze holds the numbers still (alerts and the link stay live). Sun mode is for daylight.
-- **Alerts:** red for "won't finish", overheating and lost signal; amber for warnings.
-- **Lap:** current lap clock, last lap, fastest lap, speed.
-- **Battery:** charge %, voltage, current, power, and temperatures against their limits.
+The layout follows real race-engineering telemetry tools (tiled panes, distance traces,
+a values list, sector timing, a status bar) and fits one 1440×900 laptop screen.
+Smaller screens stack the panes and scroll.
+
+- **Status bar (top):** Live / Stale / No signal, seconds since the last packet, packets per
+  second, % lost, time of day. Freeze holds the numbers still (alerts and the link stay live).
+  Sun mode is for daylight.
+- **Alerts:** red for "won't finish", overheating and lost signal; orange for warnings.
+- **Lap:** current lap clock, **live delta to the fastest lap** at the same point on track,
+  this lap's sector times, last and fastest lap.
 - **Energy:** Wh per lap (average of the last 3 full laps), laps the battery can still do,
   laps left in the race, and a verdict (On target / Tight / Won't finish).
   Change race laps and pack size right on the page.
-- **Track:** this lap in red, earlier laps in grey, a tick where the lap started, the kart as a red dot.
-- **G-force:** recent peak cornering and braking/accel G, latest in red.
+- **Laps:** every lap with its time, sectors S1–S3 and Wh.
+- **Track:** this lap in red, earlier laps in grey, S/F, S2 and S3 marks, the kart as a red dot.
+- **G-G:** recent peak cornering and braking/accel G, latest in red.
+- **Lap trace:** speed, power and pack voltage against distance into the lap. This lap (red)
+  is drawn over the fastest lap (grey), with sector lines and a cursor where the kart is now.
+  Where the red line sits below the grey one, the kart is slower there.
+- **Channels:** every live value from the kart in one list, with Warm/Hot/Low flags.
 - **Pit board:** sends a preset call and shows it the way the driver sees it, with
   Sent → On screen → Driver OK. Calls are resent every 0.5 s until they arrive (gives up after 15 s).
-- **Laps:** every lap with gap to fastest, energy used, battery % used, top speed.
+- **Status bar (bottom):** the last radio packet as raw hex, and how far into the lap the kart is.
 
-Lap times use timing-screen colors: **purple** for the fastest lap, **green** for a lap
-faster than the one before it. Nothing else on the screen uses those two colors.
+Timing colors follow the motorsport convention: **purple** = fastest of the session,
+**green** = faster than the lap before, **yellow** = slower. They're only used on lap and sector times.
+
+**Sectors and the delta are estimates.** The pit works out distance by adding up wheel speed
+between packets, splits each lap into three equal-distance sectors, and compares against the
+fastest lap at the same distance. Once the kart times sectors with GPS lines
+(architecture.md 5.4), these should come from the kart instead.
 
 Every packet received is also saved to `logs/session-<date>-<time>.csv` (not committed to git).
 

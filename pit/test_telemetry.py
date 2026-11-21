@@ -92,5 +92,39 @@ class SimulatorTests(unittest.TestCase):
         self.assertTrue(sim.make_telemetry().msg_ack)
 
 
+class LiveTimingTests(unittest.TestCase):
+    def test_time_at_distance_interpolates(self):
+        from server import time_at_distance
+        trace = [[0, 0], [10, 1000], [30, 2000]]
+        self.assertEqual(time_at_distance(trace, 20), 1500)
+        self.assertIsNone(time_at_distance(trace, 31))
+
+    def test_sectors_delta_and_reference_from_simulated_laps(self):
+        import tempfile
+        from server import PitState
+        config = {"race_laps": 25, "pack_capacity_wh": 880, "batt_temp_max_c": 50, "motor_temp_max_c": 70,
+                  "ctrl_temp_max_c": 65, "temp_warn_margin_c": 5, "min_pack_v": 42, "link_timeout_s": 3,
+                  "max_packet_loss_pct": 20}
+        with tempfile.TemporaryDirectory() as logs:
+            state = PitState(config, "simulator", logs)
+            sim = KartSimulator(seed=5)
+            for step in range(int(240 / 0.02)):  # 4 simulated minutes, packets at 4 Hz
+                sim.step(0.02)
+                if step % 12 == 0:
+                    state.on_raw_uplink(tl.encode_telemetry(sim.make_telemetry()))
+            snap = state.snapshot(include_trail=True)
+            state.log.file.close()
+        full = [lap for lap in snap["laps"] if lap["complete"]]
+        self.assertGreaterEqual(len(full), 2)
+        for lap in full[1:]:  # sectors need a reference length, which the first full lap provides
+            self.assertNotIn(None, lap["sectors"])
+            self.assertEqual(sum(lap["sectors"]), lap["time_ms"])
+        self.assertEqual(snap["timing"]["ref"]["time_ms"], min(lap["time_ms"] for lap in full))
+        self.assertIsNotNone(snap["timing"]["delta_ms"])
+        self.assertLess(abs(snap["timing"]["delta_ms"]), 5000)
+        self.assertTrue(snap["ref_trace"])
+        self.assertEqual(len(snap["raw_hex"]), tl.UPLINK_SIZE * 2)
+
+
 if __name__ == "__main__":
     unittest.main()

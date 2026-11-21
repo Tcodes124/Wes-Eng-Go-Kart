@@ -8,128 +8,142 @@
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-  <header class="topbar" id="topbar">
-    <div class="brand">
-      <!-- Logo slot: replaced by the real Wes Engg logo file once we have it -->
-      <span class="logo" id="logo">Wes Engg</span>
-      <span class="divider" aria-hidden="true"></span>
-      <span class="product">Pit wall</span>
-      <span class="meta" id="session"></span>
-    </div>
-    <div class="link" id="link">
-      <span class="dot" aria-hidden="true"></span>
-      <span id="link-text">Connecting</span>
-      <span class="meta mono" id="link-age"></span>
-    </div>
+  <header class="bar top" id="topbar">
+    <!-- Logo slot: replaced by the real Wes Engg logo file once we have it -->
+    <span class="logo" id="logo">Wes Engg</span>
+    <span class="bar-item">Pit wall</span>
+    <span class="bar-item dim" id="session"></span>
+    <span class="bar-sep" aria-hidden="true"></span>
+    <span class="link" id="link"><span class="dot" aria-hidden="true"></span><span id="link-text">Connecting</span></span>
+    <span class="bar-item mono dim" id="link-age"></span>
     <span class="sr-only" id="link-announce" role="status" aria-atomic="true"></span>
-    <div class="link-stats meta" id="link-stats"></div>
-    <div class="spacer"></div>
-    <span class="meta" id="source"></span>
+    <span class="bar-item mono dim" id="link-rate"></span>
+    <span class="bar-item mono dim" id="link-loss"></span>
+    <span class="spacer"></span>
+    <span class="bar-item dim" id="source"></span>
+    <span class="bar-item mono" id="tod"></span>
     <span class="tag" id="frozen-chip" hidden>Frozen</span>
-    <button id="freeze" class="btn" type="button" aria-pressed="false"></button>
-    <button id="theme-toggle" class="btn" type="button"></button>
+    <button id="freeze" class="tool" type="button" aria-pressed="false"></button>
+    <button id="theme-toggle" class="tool" type="button"></button>
   </header>
 
   <div class="alerts" id="alerts" role="status" aria-live="polite"></div>
 
-  <main class="grid">
-    <section class="panel timing" aria-labelledby="h-timing">
-      <h2 class="panel-title" id="h-timing">Lap <span id="lap">–</span><span class="of" id="lap-of"></span></h2>
-      <div class="clock mono" id="current-lap">–</div>
-      <dl class="figures three">
-        <div><dt>Last</dt><dd class="mono" id="last-lap">–</dd></div>
-        <div><dt>Fastest</dt><dd class="mono" id="best-lap">–</dd></div>
-        <div><dt>Speed</dt><dd><span class="mono" id="speed">–</span> <span class="unit">km/h</span></dd></div>
-      </dl>
-    </section>
-
-    <section class="panel battery" aria-labelledby="h-battery">
-      <h2 class="panel-title" id="h-battery">Battery</h2>
-      <div class="charge-line">
-        <span class="charge" id="charge">–</span>
-        <span class="state-word" id="charge-state"></span>
-      </div>
-      <div class="meter" aria-hidden="true"><div class="meter-fill" id="charge-bar"></div></div>
-      <dl class="figures three compact">
-        <div><dt>Voltage</dt><dd class="mono" id="volts">–</dd></div>
-        <div><dt>Current</dt><dd class="mono" id="amps">–</dd></div>
-        <div><dt>Power</dt><dd class="mono" id="power">–</dd></div>
-      </dl>
-      <table class="temps" aria-label="Temperatures">
-        <tbody id="temps"></tbody>
-      </table>
-    </section>
-
-    <section class="panel strategy" aria-labelledby="h-strategy">
-      <h2 class="panel-title" id="h-strategy">Energy</h2>
-      <p class="verdict" id="verdict"><span id="verdict-icon"></span><span id="verdict-text">Needs one full lap</span></p>
-      <p class="verdict-sub" id="verdict-sub"></p>
-      <dl class="figures two">
-        <div><dt>Per lap</dt><dd class="mono" id="wh-lap">–</dd></div>
-        <div><dt>Battery per lap</dt><dd class="mono" id="pct-lap">–</dd></div>
-        <div><dt>Laps left in battery</dt><dd class="mono" id="laps-possible">–</dd></div>
-        <div><dt>Laps left in race</dt><dd class="mono" id="laps-left">–</dd></div>
-      </dl>
-      <div class="inputs">
-        <label for="race-laps">Race laps<input id="race-laps" type="number" min="1" max="999" inputmode="numeric"></label>
-        <label for="pack-wh">Pack size, Wh<input id="pack-wh" type="number" min="1" step="10" inputmode="numeric"></label>
-      </div>
-    </section>
-
-    <section class="panel map" aria-labelledby="h-map">
-      <div class="panel-head">
-        <h2 class="panel-title" id="h-map">Track</h2>
-        <div class="legend">
-          <span><i class="swatch current" aria-hidden="true"></i>This lap</span>
-          <span><i class="swatch earlier" aria-hidden="true"></i>Earlier laps</span>
+  <main class="workspace">
+    <div class="col left">
+      <section class="tile timing" aria-labelledby="h-timing">
+        <h2 class="tile-head" id="h-timing">Lap <b id="lap">–</b><span class="dim" id="lap-of"></span></h2>
+        <div class="tile-body">
+          <div class="clock mono" id="current-lap">–</div>
+          <div class="delta-row">
+            <span class="label">Delta to fastest</span>
+            <span class="delta mono" id="delta">–</span>
+          </div>
+          <div class="sectors" id="cur-sectors" aria-label="This lap's sector times">
+            <div><span class="label">S1</span><span class="mono" data-s="0">–</span></div>
+            <div><span class="label">S2</span><span class="mono" data-s="1">–</span></div>
+            <div><span class="label">S3</span><span class="mono" data-s="2">–</span></div>
+          </div>
+          <dl class="pairs">
+            <div><dt>Last</dt><dd class="mono" id="last-lap">–</dd></div>
+            <div><dt>Fastest</dt><dd class="mono" id="best-lap">–</dd></div>
+          </dl>
         </div>
-      </div>
-      <div class="canvas-wrap">
-        <canvas id="track" role="img" aria-label="Map of the kart's GPS trail. This lap in red, earlier laps in grey"></canvas>
-      </div>
-    </section>
+      </section>
 
-    <section class="panel gforce" aria-labelledby="h-gforce">
-      <div class="panel-head">
-        <h2 class="panel-title" id="h-gforce">G-force</h2>
-        <dl class="inline-figures">
-          <div><dt>Corner</dt><dd class="mono" id="lat-g">–</dd></div>
-          <div><dt>Brake / accel</dt><dd class="mono" id="long-g">–</dd></div>
-        </dl>
-      </div>
-      <canvas id="gg" role="img" aria-label="Recent peak cornering and braking G, latest in red"></canvas>
-    </section>
+      <section class="tile energy" aria-labelledby="h-energy">
+        <h2 class="tile-head" id="h-energy">Energy</h2>
+        <div class="tile-body">
+          <p class="verdict" id="verdict"><span id="verdict-icon"></span><span id="verdict-text">Needs one full lap</span></p>
+          <p class="verdict-sub dim" id="verdict-sub"></p>
+          <dl class="pairs four">
+            <div><dt>Per lap</dt><dd class="mono" id="wh-lap">–</dd></div>
+            <div><dt>Battery / lap</dt><dd class="mono" id="pct-lap">–</dd></div>
+            <div><dt>Laps in battery</dt><dd class="mono" id="laps-possible">–</dd></div>
+            <div><dt>Laps in race</dt><dd class="mono" id="laps-left">–</dd></div>
+          </dl>
+          <div class="inputs">
+            <label for="race-laps">Race laps<input id="race-laps" type="number" min="1" max="999" inputmode="numeric"></label>
+            <label for="pack-wh">Pack Wh<input id="pack-wh" type="number" min="1" step="10" inputmode="numeric"></label>
+          </div>
+        </div>
+      </section>
 
-    <section class="panel pitboard" aria-labelledby="h-pitboard">
-      <h2 class="panel-title" id="h-pitboard">Pit board</h2>
-      <div class="board" id="board" aria-live="polite">
-        <span class="board-text" id="board-text">—</span>
-      </div>
-      <ol class="steps" id="msg-steps" aria-label="Message progress">
-        <li data-step="0">Sent</li>
-        <li data-step="1">On screen</li>
-        <li data-step="2">Driver OK</li>
-      </ol>
-      <p class="msg-status" id="msg-status">Nothing sent yet</p>
-      <div class="calls" id="msg-primary"></div>
-      <div class="sector">
-        <span class="field-label" id="sector-label">Losing time in sector</span>
-        <div class="sector-buttons" id="msg-sector" role="group" aria-labelledby="sector-label"></div>
-      </div>
-    </section>
+      <section class="tile tower" aria-labelledby="h-tower">
+        <h2 class="tile-head" id="h-tower">Laps</h2>
+        <div class="tile-body scroll">
+          <table class="grid-table lap-table">
+            <thead><tr><th>Lap</th><th>Time</th><th>S1</th><th>S2</th><th>S3</th><th>Wh</th></tr></thead>
+            <tbody id="lap-rows"><tr><td colspan="6" class="dim">No laps yet</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
 
-    <section class="panel laps" aria-labelledby="h-laps">
-      <h2 class="panel-title" id="h-laps">Laps</h2>
-      <div class="table-wrap">
-        <table class="lap-table">
-          <thead>
-            <tr><th scope="col">Lap</th><th scope="col">Time</th><th scope="col">Gap to fastest</th><th scope="col">Energy</th><th scope="col">Battery used</th><th scope="col">Top speed</th></tr>
-          </thead>
-          <tbody id="lap-rows"><tr><td colspan="6" class="muted">No laps yet</td></tr></tbody>
-        </table>
+    <div class="col center">
+      <div class="row">
+        <section class="tile map" aria-labelledby="h-map">
+          <h2 class="tile-head" id="h-map">Track
+            <span class="legend"><i class="swatch cur"></i>This lap <i class="swatch earlier"></i>Earlier laps</span>
+          </h2>
+          <div class="tile-body canvas-box">
+            <canvas id="track" role="img" aria-label="Track map from GPS. This lap in red, earlier laps in grey, sector marks S1 and S2"></canvas>
+          </div>
+        </section>
+        <section class="tile gforce" aria-labelledby="h-gforce">
+          <h2 class="tile-head" id="h-gforce">G-G</h2>
+          <div class="tile-body canvas-box">
+            <canvas id="gg" role="img" aria-label="Recent peak cornering and braking G, latest in red"></canvas>
+          </div>
+        </section>
       </div>
-    </section>
+      <section class="tile traces" aria-labelledby="h-traces">
+        <h2 class="tile-head" id="h-traces">Lap trace
+          <span class="legend"><i class="swatch cur"></i>This lap <i class="swatch ref"></i><span id="ref-label">Fastest lap</span></span>
+        </h2>
+        <div class="tile-body canvas-box">
+          <canvas id="traces" role="img" aria-label="Speed, power and pack voltage against distance for this lap and the fastest lap"></canvas>
+        </div>
+      </section>
+    </div>
+
+    <div class="col right">
+      <section class="tile channels" aria-labelledby="h-channels">
+        <h2 class="tile-head" id="h-channels">Channels</h2>
+        <div class="tile-body flush">
+          <table class="grid-table values">
+            <tbody id="channels"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="tile pitboard" aria-labelledby="h-pitboard">
+        <h2 class="tile-head" id="h-pitboard">Pit board</h2>
+        <div class="tile-body">
+          <div class="board" id="board" aria-live="polite"><span class="board-text" id="board-text">—</span></div>
+          <ol class="steps" id="msg-steps" aria-label="Message progress">
+            <li data-step="0">Sent</li>
+            <li data-step="1">On screen</li>
+            <li data-step="2">Driver OK</li>
+          </ol>
+          <p class="msg-status dim" id="msg-status">Nothing sent yet</p>
+          <div class="calls" id="msg-primary"></div>
+          <div class="sector-calls">
+            <span class="label" id="sector-label">Losing time in</span>
+            <div class="sector-buttons" id="msg-sector" role="group" aria-labelledby="sector-label"></div>
+          </div>
+        </div>
+      </section>
+    </div>
   </main>
+
+  <footer class="bar bottom">
+    <span class="bar-item dim">Last packet</span>
+    <span class="bar-item mono raw" id="raw-hex">–</span>
+    <span class="spacer"></span>
+    <span class="bar-item mono dim" id="lap-dist"></span>
+    <span class="bar-item dim">Sectors estimated from wheel speed</span>
+  </footer>
 
   <script src="/static/app.js"></script>
 </body>

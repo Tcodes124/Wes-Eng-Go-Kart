@@ -55,6 +55,38 @@ class CsvLog:
         self.file.flush()
 
 
+# A lap trace is a list of points: [distance_m, lap_ms, speed_kmh, pack_a, power_kw, pack_v]
+TRACE_DIST, TRACE_MS = 0, 1
+
+
+def time_at_distance(trace, dist):
+    """Lap time (ms) when the kart reached `dist` metres into the lap, interpolated.
+    None if the trace never got that far."""
+    if not trace or dist < 0 or trace[-1][TRACE_DIST] < dist:
+        return None
+    for i, p in enumerate(trace):
+        if p[TRACE_DIST] >= dist:
+            if i == 0:
+                return p[TRACE_MS]
+            a = trace[i - 1]
+            span = p[TRACE_DIST] - a[TRACE_DIST]
+            f = (dist - a[TRACE_DIST]) / span if span else 0
+            return a[TRACE_MS] + f * (p[TRACE_MS] - a[TRACE_MS])
+    return None
+
+
+def sector_splits(trace, length, lap_ms=None):
+    """Split a lap into three equal-distance sectors. Returns [s1, s2, s3] in ms,
+    with None for any sector not finished yet. Distances come from integrating
+    wheel speed, so these are estimates until the kart times sectors itself."""
+    c1 = time_at_distance(trace, length / 3)
+    c2 = time_at_distance(trace, 2 * length / 3)
+    s1 = round(c1) if c1 is not None else None
+    s2 = round(c2 - c1) if c1 is not None and c2 is not None else None
+    s3 = lap_ms - s1 - s2 if lap_ms and s2 is not None else None  # so the three always add up to the lap
+    return [s1, s2, s3]
+
+
 class PitState:
     """Everything the dashboard shows. Updated by the radio thread, read by web requests."""
 
@@ -85,6 +117,13 @@ class PitState:
         self.lap_start_charge = None
         self.lap_has_full_data = False  # False until we've seen the start of a lap
 
+        # Distance-based traces: this lap, and the fastest complete lap as the reference.
+        self.lap_dist = 0.0
+        self.cur_trace = []
+        self.ref = None  # {"lap", "time_ms", "length_m", "trace"}
+        self.ref_changed = False
+        self.last_raw_hex = ""
+
         self.message = None
         self.next_msg_id = 1
         self.clients = []
@@ -98,6 +137,8 @@ class PitState:
             with self.lock:
                 self.bad_packets += 1
             return
+        with self.lock:
+            self.last_raw_hex = payload.hex()
         self.on_packet(t)
 
     def on_packet(self, t):
@@ -118,17 +159,22 @@ class PitState:
             self.rx_times.append(now)
             self.last_rx = now
 
-            # Energy used: integrate V x I over the time between packets.
+            # Energy and distance: integrate V x I and speed over the time between packets.
             if self.prev_uptime is not None and t.uptime_ms > self.prev_uptime:
                 dt = (t.uptime_ms - self.prev_uptime) / 1000
                 if dt < 5:
                     self.lap_wh += t.pack_v * t.pack_a * dt / 3600
+                    self.lap_dist += t.speed_kmh / 3.6 * dt
             self.prev_uptime = t.uptime_ms
 
             if self.prev_lap is not None and t.lap > self.prev_lap:
                 self._finish_lap(t)
             self.prev_lap = t.lap
             self.lap_max_speed = max(self.lap_max_speed, t.speed_kmh)
+
+            trace_point = [round(self.lap_dist, 1), t.current_lap_ms, round(t.speed_kmh, 1),
+                           round(t.pack_a, 1), round(t.pack_v * t.pack_a / 1000, 2), round(t.pack_v, 2)]
+            self.cur_trace.append(trace_point)
 
             point = None
             if t.gps_fix:
@@ -139,7 +185,11 @@ class PitState:
             self.latest = t.to_dict()
             self.log.write(t)
             snap = self._snapshot()
+            if self.ref_changed:
+                snap["ref_trace"] = self.ref["trace"]
+                self.ref_changed = False
         snap["point"] = point
+        snap["trace_point"] = trace_point
         snap["new_packet"] = True
         self.publish("update", snap)
 
@@ -153,24 +203,55 @@ class PitState:
         self.lap_max_speed = 0.0
         self.lap_start_charge = None
         self.lap_has_full_data = False
+        self.lap_dist = 0.0
+        self.cur_trace = []
+        self.ref = None
+        self.ref_changed = False
         self.message = None
 
     def _finish_lap(self, t):
         charge_used = None
         if self.lap_start_charge is not None:
             charge_used = self.lap_start_charge - t.charge_pct
+        complete = self.lap_has_full_data
+        trace = self.cur_trace
+        length = self.ref["length_m"] if self.ref else (trace[-1][TRACE_DIST] if trace else 0)
+        sectors = sector_splits(trace, length, t.last_lap_ms) if complete and length else [None] * 3
         self.laps.append({
             "lap": self.prev_lap,
             "time_ms": t.last_lap_ms,
+            "sectors": sectors,
             "wh": round(self.lap_wh, 1),
             "charge_used": charge_used,
             "max_speed_kmh": round(self.lap_max_speed, 1),
-            "complete": self.lap_has_full_data,
+            "complete": complete,
         })
+        # The fastest complete lap becomes the reference for traces, delta and sectors.
+        if complete and trace and (self.ref is None or t.last_lap_ms < self.ref["time_ms"]):
+            self.ref = {"lap": self.prev_lap, "time_ms": t.last_lap_ms,
+                        "length_m": trace[-1][TRACE_DIST], "trace": trace}
+            self.ref_changed = True
         self.lap_wh = 0.0
         self.lap_max_speed = 0.0
         self.lap_start_charge = t.charge_pct
         self.lap_has_full_data = True
+        # Start the new lap's distance from how far the kart has gone since the line.
+        self.lap_dist = t.speed_kmh / 3.6 * t.current_lap_ms / 1000
+        self.cur_trace = []
+
+    def _live_timing(self):
+        """Delta to the fastest lap at this distance, and this lap's sectors so far."""
+        out = {"lap_dist_m": round(self.lap_dist, 1), "delta_ms": None, "cur_sectors": [None] * 3,
+               "ref": None}
+        if not self.ref:
+            return out
+        out["ref"] = {k: self.ref[k] for k in ("lap", "time_ms", "length_m")}
+        if self.lap_has_full_data and self.latest:
+            ref_ms = time_at_distance(self.ref["trace"], self.lap_dist)
+            if ref_ms is not None:
+                out["delta_ms"] = round(self.latest["current_lap_ms"] - ref_ms)
+            out["cur_sectors"] = sector_splits(self.cur_trace, self.ref["length_m"])
+        return out
 
     # --- driver messages --------------------------------------------------
 
@@ -287,9 +368,13 @@ class PitState:
             "message": self.message,
             "catalog": {str(k): v for k, v in tl.DRIVER_MESSAGES.items()},
             "config": self.config,
+            "timing": self._live_timing(),
+            "raw_hex": self.last_raw_hex,
         }
         if include_trail:
             snap["trail"] = list(self.trail)
+            snap["cur_trace"] = list(self.cur_trace)
+            snap["ref_trace"] = self.ref["trace"] if self.ref else None
         return snap
 
     def snapshot(self, include_trail=False):
@@ -439,6 +524,11 @@ class Handler(BaseHTTPRequestHandler):
             return self._file("index.html")
         if path.startswith("/static/"):
             return self._file(path[len("/static/"):])
+        if path == "/api/logo":
+            # Which team logo file exists, so the page doesn't request missing files.
+            found = next((n for n in ("logo.svg", "logo.png", "logo.webp")
+                          if os.path.isfile(os.path.join(STATIC_DIR, n))), None)
+            return self._json({"url": "/static/" + found if found else None})
         if path == "/api/state":
             return self._json(self.state.snapshot(include_trail=True))
         if path == "/events":
