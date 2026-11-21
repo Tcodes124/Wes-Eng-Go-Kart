@@ -1,0 +1,4 @@
+(fp_lib_table
+	(version 7)
+	(lib (name "GoKart")(type "KiCad")(uri "${KIPRJMOD}/libs/GoKart.pretty")(options "")(descr "Wes Eng Go Kart project footprints"))
+)

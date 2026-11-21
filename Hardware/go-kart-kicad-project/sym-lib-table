@@ -1,0 +1,4 @@
+(sym_lib_table
+	(version 7)
+	(lib (name "GoKart")(type "KiCad")(uri "${KIPRJMOD}/libs/GoKart.kicad_sym")(options "")(descr "Wes Eng Go Kart project symbols"))
+)
