@@ -804,7 +804,7 @@ async function loadLogo() {
     const { url } = await (await fetch("/api/logo")).json();
     if (!url) return;
     const img = new Image();
-    img.alt = "Wes Engg";
+    img.alt = "Wes Eng";
     img.onload = () => $("logo").replaceChildren(img);
     img.src = url;
   } catch (e) { /* keep the text wordmark */ }

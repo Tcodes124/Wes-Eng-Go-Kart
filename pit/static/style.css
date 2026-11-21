@@ -21,7 +21,7 @@
   --text-2: #a3a3aa;
   --text-3: #75757d;
 
-  --accent: #e0282e;     /* team red: this lap, the kart, danger */
+  --accent: #c90000;     /* Wes Eng red, from the logo: this lap, danger */
   --accent-ink: #ff5c5c; /* red as text on dark */
   --on-accent: #ffffff;
   --ref: #c9c9cf;        /* reference (fastest) lap */
@@ -58,8 +58,8 @@
   --text: #111113;
   --text-2: #44444a;
   --text-3: #66666d;
-  --accent: #c8102e;
-  --accent-ink: #b10e28;
+  --accent: #c90000;
+  --accent-ink: #b00000;
   --ref: #55555c;
   --fastest: #7e22ce;
   --improved: #108a3e;
@@ -125,7 +125,7 @@ h2, p, dl, dd { margin: 0; }
 .spacer { flex: 1; }
 .bar-sep { width: 1px; height: 14px; background: var(--divider); }
 .logo { display: inline-flex; align-items: center; font-size: 13px; font-weight: 600; }
-.logo img { display: block; height: 18px; width: auto; }
+.logo img { display: block; height: 24px; width: auto; }
 .raw { overflow: hidden; text-overflow: ellipsis; min-width: 0; color: var(--text-2); }
 
 .link { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }

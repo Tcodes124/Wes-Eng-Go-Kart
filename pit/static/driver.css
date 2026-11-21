@@ -46,7 +46,7 @@ body {
   border-radius: 14px;
 }
 .device-top { display: flex; align-items: center; gap: 10px; height: 24px; margin-bottom: 10px; font-size: 12px; color: var(--text-3); }
-.device-name { font-weight: 600; color: var(--text-3); }
+.device-logo { display: block; height: 20px; width: auto; }
 .radio { margin-left: auto; font-family: var(--lcd-font); }
 
 .led { width: 12px; height: 12px; border-radius: 50%; background: var(--led-off); border: 1px solid #000; }

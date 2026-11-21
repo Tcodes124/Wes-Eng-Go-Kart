@@ -82,8 +82,10 @@ It stays until the driver presses **OK**, and the pit wall then shows "Driver co
 
 ## Team logo
 
-Save the Wes Engg logo as `static/logo.svg` (best) or `static/logo.png`. The page picks it up
-on the next reload; until then the top bar shows "Wes Engg" as text.
+The Wes Eng logo is `static/logo.png` (transparent background, made from the team's logo).
+It's in the pit wall's top bar and on the driver unit's bezel, and its red (#c90000) is the
+dashboard's accent color. To swap it, replace the file; an SVG saved as `static/logo.svg`
+is used first if present.
 
 ## Settings
 
