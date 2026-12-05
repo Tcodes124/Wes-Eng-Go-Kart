@@ -1,0 +1,4 @@
+(fp_lib_table
+	(version 7)
+	(lib (name "KartHub")(type "KiCad")(uri "${KIPRJMOD}/../lib/KartHub.pretty")(options "")(descr "KartHub shared footprints (Hardware/lib)"))
+)

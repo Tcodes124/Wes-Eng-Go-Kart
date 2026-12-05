@@ -1,0 +1,21 @@
+# KiCad files that are per-computer, temporary or regenerated. Keep them out of git.
+
+# Per-user view settings (open sheets, zoom, layer visibility)
+*.kicad_prl
+
+# Lock files, caches, backups and autosaves
+*.lck
+fp-info-cache
+*-backups/
+_autosave-*
+*auto_saved_files#
+*.kicad_sch-bak
+*.kicad_pcb-bak
+*.bak
+*.bck
+
+# KiCad 10 local history (its own git repo inside each project)
+.history/
+
+# KiRi visual diff output (tools/kiri/kiri.ps1 writes it into each board folder)
+.kiri/

@@ -32,7 +32,7 @@
     "pinned_symbol_libs": []
   },
   "meta": {
-    "filename": "go-kart-kicad-project.kicad_pro",
+    "filename": "camera-board.kicad_pro",
     "version": 3
   },
   "net_settings": {
@@ -81,7 +81,10 @@
     "top_level_sheets": []
   },
   "sheets": [],
-  "text_variables": {},
+  "text_variables": {
+    "PCBA_PN": "KH-1210",
+    "PCB_PN": "KH-1211"
+  },
   "tuning_profiles": {
     "meta": {
       "version": 0

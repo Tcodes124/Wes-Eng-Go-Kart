@@ -1,0 +1,23 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid 82739faf-4f54-456f-b26f-6bf7dc18d5e6)
+	(paper "A4")
+	(title_block
+		(title "KartHub pit hub board")
+		(date "2026-12-03")
+		(rev "A")
+		(company "Wes Eng")
+		(comment 1 "PCBA ${PCBA_PN}, bare PCB ${PCB_PN}")
+		(comment 2 "BOM: pit-hub-bom.csv (beside this project)")
+		(comment 3 "Design reference: KartHub functional block diagram (repo root)")
+	)
+	(lib_symbols)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
+)

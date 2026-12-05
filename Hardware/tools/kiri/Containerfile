@@ -1,0 +1,39 @@
+# KiRi (https://github.com/leoheck/kiri) on top of the official KiCad 10 image.
+# kiri.ps1 next to this file builds it on first use (image name: localhost/kiri-kicad10).
+# Rebuild after editing:  .\Hardware\tools\kiri\kiri.ps1 -Rebuild
+
+# Official KiCad image (Debian, kicad-cli and the pcbnew Python module). Keep it on 10.x so it
+# opens the boards' KiCad 10 files.
+ARG KICAD_TAG=10.0.8
+FROM docker.io/kicad/kicad:${KICAD_TAG}
+
+USER root
+
+# Python modules and tools KiRi and its KiCad-Diff submodule use that the KiCad image lacks.
+# plotgitsch (OCaml) is left out on purpose: KiRi only needs it for KiCad 5 schematics and
+# uses kicad-cli for KiCad 7 and newer.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+        python3-dateutil python3-tz python3-six python3-pexpect \
+        librsvg2-bin rename bc procps dos2unix file \
+ && rm -rf /var/lib/apt/lists/*
+
+# KiRi pinned to a known commit. 21ff94c (2026-06-22) is the one that makes KiCad 10 boards
+# render ("Ignore pcbnew assertions", leoheck/kiri#142). Bump it here to update KiRi.
+ARG KIRI_COMMIT=21ff94c454d60d24b8a7561aafe64975eb57c8bb
+RUN git clone https://github.com/leoheck/kiri.git /opt/kiri \
+ && cd /opt/kiri \
+ && git -c advice.detachedHead=false checkout "${KIRI_COMMIT}" \
+ && git submodule update --init --recursive submodules/KiCad-Diff submodules/kicad_parser
+
+ENV KIRI_HOME=/opt/kiri \
+    PATH=/opt/kiri/submodules/KiCad-Diff/bin:/opt/kiri/bin:${PATH} \
+    TERM=xterm-256color
+
+# The repo is bind-mounted from Windows, so git sees another owner. Trust it.
+RUN git config --system --add safe.directory '*'
+
+# Stay root. With rootless Podman, container root is your own Windows user, so KiRi can write
+# its .kiri folder and keep file times on the mounted repo. (As the image's kicad user it can't.)
+WORKDIR /repo
+ENTRYPOINT ["kiri"]
