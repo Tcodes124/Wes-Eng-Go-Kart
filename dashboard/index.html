@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Git pit wall · Wes Eng</title>
+<link rel="icon" type="image/png" href="data:image/png;base64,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">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
+<style>
+/* VOICE   The team's pit wall, pointed at the code: calm, dense, readable from across the room. The finding is the headline.
+   IDEA    The same race-engineering screen as the pit dashboard on Rayaan's branch: tiled panes, team red for "act now",
+           motorsport timing colours (purple best, green good, yellow slower). Design pass guided by pbakaus/impeccable (Operate mode).
+   PICTURE Every branch drawn as a lane forking off main: its own commits as solid dots, main's newer commits as hollow ticks.
+   COLOUR  Team black and panels, Wes Eng red #c90000 only for blocked or waiting-on-you. Barlow Semi Condensed for everything,
+   TYPE    JetBrains Mono only for commands and commit ids. LAYOUT: lanes and the how-to rail left, PRs, main and issues right. */
+:root{
+  color-scheme:dark;
+  --bg:#0c0c0d;--panel:#111113;--head:#151517;--panel2:#19191c;
+  --line:rgba(255,255,255,.12);--soft:rgba(255,255,255,.06);
+  --text:#e6e6e8;--text2:#a9a9b0;--text3:#8a8a92;
+  --red:#c90000;--red-ink:#ff6b6b;--red-bg:rgba(201,0,0,.2);
+  --purple:#c084ff;--purple-bg:rgba(184,92,255,.16);
+  --green:#2fd06b;--green-bg:rgba(47,208,107,.13);
+  --yellow:#e8c93a;--yellow-bg:rgba(227,196,42,.14);
+  --ui:"Barlow Semi Condensed",system-ui,"Segoe UI",Roboto,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  font-size:clamp(14px,.62vw + 8px,24px);
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--text)}
+body{font:400 1rem/1.35 var(--ui);font-variant-numeric:tabular-nums;overflow-x:clip}
+body.idle{cursor:none}
+::selection{background:var(--red);color:#fff}
+a{color:inherit;text-underline-offset:.18em;text-decoration-color:var(--text3)}
+a:hover{text-decoration-color:var(--text)}
+:focus-visible{outline:2px solid var(--red-ink);outline-offset:2px}
+code,.mono{font-family:var(--mono);font-size:.82em;letter-spacing:0}
+svg.i{width:1em;height:1em;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.12em}
+
+.wall{display:grid;grid-template-rows:auto minmax(0,1fr);min-height:100vh}
+.top{display:flex;align-items:center;gap:1.1rem;padding:.65rem 1.3rem;border-bottom:1px solid var(--line);background:var(--panel)}
+.logo{height:2.7rem;width:auto;flex:none}
+.logo-txt{font-weight:700;color:var(--red-ink);font-size:1.1rem}
+.title{flex:1}
+.repo{color:var(--text2);font-size:.85rem;display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin-top:.25rem}
+h1{margin:0;font-size:1.75rem;line-height:1.05;font-weight:600;text-wrap:balance}
+h1 .n{color:var(--red-ink)}
+.status{display:flex;flex-direction:column;align-items:flex-end;gap:.3rem;font-size:.85rem;color:var(--text2);text-align:right}
+.status-row{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:44px;min-width:44px;padding:0 .8rem;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--text);font:600 .9rem var(--ui);cursor:pointer;transition:background .15s,border-color .15s}
+.btn:hover{background:#222226;border-color:rgba(255,255,255,.22)}
+.btn:active{background:#18181b}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.primary{background:var(--red);border-color:var(--red);color:#fff}
+.btn.primary:hover{background:#e00a0a}
+.btn.spin svg{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.chip{display:inline-flex;align-items:center;gap:.35rem;padding:.12rem .55rem;border-radius:999px;font-weight:600;font-size:.8rem;white-space:nowrap;background:var(--soft);color:var(--text2)}
+a.chip{text-decoration:none}
+a.chip:hover{filter:brightness(1.2)}
+.chip.red{background:var(--red-bg);color:var(--red-ink)}
+.chip.yellow{background:var(--yellow-bg);color:var(--yellow)}
+.chip.green{background:var(--green-bg);color:var(--green)}
+.live .dot{width:.55rem;height:.55rem;border-radius:50%;background:currentColor;display:inline-block}
+.live.on .dot{animation:none}
+.live.ping .dot{animation:ping 1.2s cubic-bezier(.16,1,.3,1)}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(47,208,107,.7)}100%{box-shadow:0 0 0 .7rem rgba(47,208,107,0)}}
+.chip.purple{background:var(--purple-bg);color:var(--purple)}
+
+.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:1px;background:var(--line)}
+.col{display:grid;gap:1px;background:var(--line);align-content:start}
+.col.left{grid-template-rows:minmax(0,1fr) auto}
+.col.right{grid-template-rows:minmax(0,1.7fr) minmax(0,.85fr) minmax(0,.75fr)}
+.pane{background:var(--panel);display:flex;flex-direction:column;overflow:hidden}
+.pane-h{display:flex;align-items:baseline;gap:.6rem;padding:.55rem 1.2rem;background:var(--head);border-bottom:1px solid var(--soft)}
+.pane-h h2{margin:0;font-size:1.05rem;font-weight:600}
+.pane-h .meta{color:var(--text3);font-size:.8rem;margin-left:auto;text-align:right}
+.pane-b{padding:.4rem 1.2rem .6rem;overflow:auto;flex:1}
+.more{color:var(--text3);font-size:.8rem;padding:.3rem 0;margin:0}
+.empty{color:var(--text2);padding:.8rem 0;max-width:46ch}
+.empty b{color:var(--text)}
+.err{margin:.6rem 1rem;padding:.6rem .8rem;border-radius:8px;background:var(--red-bg);color:#ffd0d0;font-size:.9rem}
+.err.warn{background:var(--yellow-bg);color:#f5e7a8}
+
+/* Branch lanes */
+.mainrow{display:flex;gap:.7rem;align-items:center;flex-wrap:wrap;padding:.55rem 0 .65rem;border-bottom:1px solid var(--soft)}
+.mainrow .name{font-weight:700;font-size:1.15rem}
+.mainrow .by{color:var(--text3);font-size:.8rem;white-space:nowrap}
+.mainrow .msg{color:var(--text2);flex:1 1 14rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lane{display:grid;grid-template-columns:12.5rem minmax(0,1fr) auto;column-gap:1rem;row-gap:.1rem;align-items:center;padding:.55rem 0;border-bottom:1px solid var(--soft)}
+.lane:last-child{border-bottom:0}
+.who{display:flex;gap:.6rem;align-items:center}
+.who .nm{font-weight:700;font-size:1.1rem;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who .sub{color:var(--text3);font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track{height:3rem;position:relative}
+.track svg{position:absolute;inset:0;width:100%;height:100%}
+.track .ml{stroke:var(--text3);stroke-width:2}
+.track .bl{stroke:var(--text);stroke-width:2;fill:none}
+.track .dot{fill:var(--text)}
+.track .tick{fill:var(--panel);stroke:var(--text3);stroke-width:1.6}
+.track .fork{fill:var(--text3)}
+.track text{font:600 .8rem var(--ui);fill:var(--text2)}
+.track text.y{fill:var(--yellow)}
+.track text.g{fill:var(--green)}
+.lane .side{display:flex;justify-content:flex-end}
+.next{grid-column:2 / 4;display:flex;gap:.55rem;align-items:baseline;flex-wrap:wrap;color:var(--text);font-size:.92rem}
+.next .lbl{color:var(--text3);font-weight:600}
+.next code{background:var(--panel2);border:1px solid var(--soft);padding:.05rem .4rem;border-radius:5px;color:var(--text)}
+.next .note{color:var(--yellow);font-size:.85rem}
+.av{width:2.2rem;height:2.2rem;border-radius:50%;flex:none;background:var(--panel2);display:grid;place-items:center;font-weight:700;color:var(--text2);overflow:hidden;font-size:.9rem;border:1px solid var(--soft)}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+.av.sm{width:1.5rem;height:1.5rem;font-size:.65rem}
+
+/* How to ship rail */
+.ship{background:var(--panel)}
+.ship .pane-b{overflow:visible}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.8rem;counter-reset:s}
+.steps li{counter-increment:s;display:flex;flex-direction:column;gap:.3rem;padding-top:.15rem}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:1.6rem;height:1.6rem;border-radius:50%;background:var(--panel2);border:1px solid var(--line);font-weight:700;font-size:.85rem;color:var(--text)}
+.steps li:last-child::before{background:var(--red);border-color:var(--red);color:#fff}
+.steps h3{margin:0;font-size:.98rem;font-weight:600;line-height:1.15}
+.steps code{display:block;background:var(--panel2);border:1px solid var(--soft);border-radius:5px;padding:.2rem .4rem;color:var(--text);overflow-wrap:break-word;font-size:.72rem}
+.steps .gd code.inl{display:inline;padding:0 .25rem;font-size:.95em}
+.steps .gd{color:var(--text3);font-size:.78rem;line-height:1.35}
+.ship-foot{margin-top:.55rem;color:var(--text2);font-size:.85rem}
+
+/* PRs */
+.pr{padding:.6rem 0;border-bottom:1px solid var(--soft);display:grid;gap:.25rem}
+.pr:last-child{border-bottom:0}
+.pr-top{display:flex;gap:.55rem;align-items:baseline}
+.pr-top .num{color:var(--text3);font-weight:600}
+.pr-top h3 a,.row a.t{text-decoration:none}
+.pr-top h3 a:hover,.row a.t:hover{text-decoration:underline}
+.pr-top h3{margin:0;font-size:1.05rem;font-weight:600;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pr-meta{display:flex;gap:.45rem;align-items:center;flex-wrap:wrap;color:var(--text2);font-size:.85rem}
+.pr-meta .ref{font-family:var(--mono);font-size:.74rem;color:var(--text2)}
+.pr .next{grid-column:auto}
+
+/* Commits and issues */
+.row{display:flex;gap:.6rem;align-items:center;padding:.38rem 0;border-bottom:1px solid var(--soft)}
+.row:last-child{border-bottom:0}
+.row .t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .m{color:var(--text3);font-size:.8rem;white-space:nowrap}
+.row .sha{color:var(--text3)}
+.lbldot{display:inline-block;width:.6rem;height:.6rem;border-radius:50%;margin-right:.2rem}
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(8rem,1fr));gap:.8rem;padding:.3rem 0}
+.board h3{margin:0 0 .3rem;font-size:.9rem;font-weight:600;color:var(--text2)}
+.board h3 span{color:var(--text3);font-weight:500}
+.card{font-size:.85rem;padding:.3rem .45rem;margin-bottom:.3rem;border-radius:6px;background:var(--panel2);border:1px solid var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.fresh{animation:fresh 1.8s cubic-bezier(.16,1,.3,1)}
+@keyframes fresh{from{background:rgba(201,0,0,.28)}to{background:transparent}}
+@media (prefers-reduced-motion:reduce){.fresh{animation:none}.live.ping .dot{animation:none}.btn.spin svg{animation:none}}
+
+/* Settings */
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:0;width:min(34rem,94vw);box-shadow:0 18px 48px rgba(0,0,0,.55)}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog form{padding:1.1rem 1.3rem;display:grid;gap:.8rem}
+dialog h2{margin:0;font-size:1.3rem}
+label{display:grid;gap:.25rem;font-weight:600;font-size:.9rem}
+label small{font-weight:400;color:var(--text2);font-size:.82rem;line-height:1.35}
+input{font:16px var(--ui);padding:.55rem .65rem;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);min-height:44px}
+input:focus{border-color:var(--red-ink);outline:none}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.actions{display:flex;gap:.6rem;justify-content:flex-end;flex-wrap:wrap}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* Wall mode: whole screen, no scroll */
+@media (min-width:1100px) and (min-height:640px){
+  .wall{height:100vh}
+  .grid,.col{min-height:0}
+  .pane-b{overflow:hidden}
+}
+@media (max-width:1099px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .col{display:contents}
+  #p-lanes{order:1}#p-prs{order:2}#p-main{order:3}#p-issues{order:4}#p-ship{order:5}
+  .steps{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:640px){
+  .top{flex-wrap:wrap}
+  .status{align-items:flex-start;text-align:left;width:100%}
+  .status-row{justify-content:flex-start}
+  h1{font-size:1.45rem}
+  .lane{grid-template-columns:minmax(0,1fr) auto}
+  .lane .track{grid-column:1 / 3;grid-row:2}
+  .next{grid-column:1 / 3}
+  .steps{grid-template-columns:minmax(0,1fr)}
+  .two{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-pr" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.2"/><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="18" r="2.2"/><path d="M6 8.2v7.6M18 15.8V9a3 3 0 0 0-3-3h-4M13 3.5L10.5 6 13 8.5"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.3v.2"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4.5V11h-6.5"/></symbol>
+  <symbol id="i-set" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></symbol>
+</svg>
+
+<div class="wall">
+  <header class="top">
+    <img class="logo" id="logo" alt="Wes Eng" src="data:image/png;base64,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">
+    <div class="title">
+      <h1 id="headline">Loading the repository…</h1>
+      <div class="repo"><a id="repoLink" href="#">Wes-Eng-Go-Kart</a><span id="subline">Git pit wall</span></div>
+    </div>
+    <div class="status">
+      <div class="status-row" id="rule"></div>
+      <div class="status-row">
+        <span class="chip live" id="live" hidden><span class="dot"></span><span id="liveTxt">Live</span></span><span id="updated" aria-live="polite">Connecting to GitHub</span>
+        <button class="btn" id="refreshBtn" type="button" aria-label="Refresh now"><svg class="i"><use href="#i-refresh"/></svg></button>
+        <button class="btn" id="setBtn" type="button" aria-label="Settings"><svg class="i"><use href="#i-set"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="grid">
+    <div class="col left">
+      <section class="pane" id="p-lanes" aria-labelledby="h-lanes">
+        <div class="pane-h"><h2 id="h-lanes">Branches against main</h2><span class="meta">solid dots: commits only on the branch · hollow: commits on main the branch doesn't have yet</span></div>
+        <div id="err"></div>
+        <div class="pane-b" id="lanes"><p class="empty">Reading branches…</p></div>
+      </section>
+      <section class="pane ship" id="p-ship" aria-labelledby="h-ship">
+        <div class="pane-h"><h2 id="h-ship">How to ship a change</h2></div>
+        <div class="pane-b">
+          <ol class="steps">
+            <li><h3>Start from the latest main</h3><code>git switch main</code><code>git pull</code></li>
+            <li><h3>Make a branch for one task</h3><code>git switch -c yourname/short-topic</code><span class="gd">Lowercase, words joined by hyphens, one branch per task</span></li>
+            <li><h3>Commit small steps</h3><code>git add .</code><code>git commit -m "Add CAN transceiver to dash pod"</code><span class="gd">Run them from the repo's top folder</span></li>
+            <li><h3>Push the branch</h3><code>git push -u origin yourname/short-topic</code><span class="gd">After the first push, plain <code class="inl">git push</code> is enough</span></li>
+            <li><h3>Open a pull request into main</h3><span class="gd">GitHub shows a Compare &amp; pull request button. Fill in the template.</span></li>
+            <li><h3 id="lastStep">Teddy reviews, then squash and merge</h3><span class="gd">Asked for changes? Commit and push again; the PR updates itself. The branch deletes itself after the merge.</span></li>
+          </ol>
+          <p class="ship-foot">Nobody pushes straight to main. The one-page guide: <a id="guideLink" href="#">Wes Eng Git card</a></p>
+        </div>
+      </section>
+    </div>
+
+    <div class="col right">
+      <section class="pane" id="p-prs" aria-labelledby="h-prs">
+        <div class="pane-h"><h2 id="h-prs">Pull requests</h2><span class="meta" id="prMeta"></span></div>
+        <div class="pane-b" id="prs"><p class="empty">Reading pull requests…</p></div>
+      </section>
+      <section class="pane" id="p-main" aria-labelledby="h-main">
+        <div class="pane-h"><h2 id="h-main">Latest on main</h2><span class="meta" id="mainMeta"></span></div>
+        <div class="pane-b" id="commits"></div>
+      </section>
+      <section class="pane" id="p-issues" aria-labelledby="h-issues">
+        <div class="pane-h"><h2 id="h-issues">Issues</h2><span class="meta" id="issueMeta"></span></div>
+        <div class="pane-b" id="issues"></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlgTitle">
+  <form id="setForm" method="dialog">
+    <h2 id="dlgTitle">Wall settings</h2>
+    <div class="two">
+      <label>Repository<input id="fRepo" autocomplete="off" spellcheck="false" placeholder="owner/name"></label>
+      <label>Base branch<input id="fBase" autocomplete="off" spellcheck="false" placeholder="main"></label>
+    </div>
+    <div class="two">
+      <label>Reviewer's GitHub login<input id="fRevLogin" autocomplete="off" spellcheck="false"></label>
+      <label>Reviewer's name on the wall<input id="fRevName" autocomplete="off"></label>
+    </div>
+    <label>Live relay
+      <input id="fRelay" autocomplete="off" spellcheck="false" placeholder="https://….supabase.co/functions/v1/git-wall">
+      <small>GitHub sends every push, pull request and review here, and the wall updates within a couple of seconds. Leave it empty to only check on a timer.</small>
+    </label>
+    <label>GitHub token (optional)
+      <input id="fToken" type="password" autocomplete="off" spellcheck="false" placeholder="ghp_…">
+      <small>Only needed when the live relay has no token of its own. Without any token GitHub allows 60 requests an hour for the whole network. A classic token with only <b>read:project</b> ticked lifts that to 5,000 and shows your Projects board. It stays in this browser only. <a href="https://github.com/settings/tokens/new?description=Go%20kart%20git%20wall&amp;scopes=read:project" target="_blank" rel="noopener">Create one on GitHub</a></small>
+    </label>
+    <div class="actions">
+      <button class="btn" type="button" id="clearTok">Remove token</button>
+      <button class="btn" type="button" id="cancelSet">Cancel</button>
+      <button class="btn primary" type="submit" id="saveSet">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+{
+const API = 'https://api.github.com';
+const DEF = {repo:'Tcodes124/Wes-Eng-Go-Kart', base:'main', revLogin:'Tcodes124', revName:'Teddy', token:'',
+  relay:'https://nlpoppresxuwrmlarwmx.supabase.co/functions/v1/git-wall'};
+const SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js';
+const $ = id => document.getElementById(id);
+const store = {
+  get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+  set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const icon = n => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const plural = (n, one, many) => `${n} ${n === 1 ? one : (many || one + 's')}`;
+
+let cfg = Object.assign({}, DEF, store.get('gkwall.cfg') || {});
+const qp = new URLSearchParams(location.search);
+for (const k of ['repo','base','revLogin','revName','relay']) if (qp.get(k) !== null) cfg[k] = qp.get(k);
+if (cfg.relay === undefined) cfg.relay = DEF.relay;
+
+let cache = store.get('gkwall.cache') || {};
+if (cache.repo !== cfg.repo) cache = {repo: cfg.repo};
+for (const k of ['cmp','pr','rev','chk']) cache[k] = cache[k] || {};
+let snap = cache.snap || null, prevSig = {}, rate = {}, lastOk = cache.at || 0, nextAt = 0, timer = 0, busy = false, errState = null;
+const etags = new Map();
+const loadedAt = Date.now();
+
+class GhErr extends Error { constructor(status, msg, reset){ super(msg); this.status = status; this.reset = reset; } }
+
+let relay = {info: null, proxy: false, live: 'off', lastEvent: 0};
+async function gh(path){
+  const viaRelay = relay.proxy;
+  const headers = {Accept:'application/vnd.github+json'};
+  const opts = {headers};
+  const e = etags.get(path);
+  if (viaRelay || cfg.token){
+    if (!viaRelay) headers.Authorization = 'Bearer ' + cfg.token;
+    opts.cache = 'no-store';
+    if (e) headers['If-None-Match'] = e.etag;
+  }
+  let r;
+  try { r = await fetch((viaRelay ? cfg.relay + '/gh' : API) + path, opts); }
+  catch { if (viaRelay) { relay.proxy = false; return gh(path); } throw new GhErr(0, 'offline'); }
+  if (viaRelay && r.status >= 500) { relay.proxy = false; return gh(path); }
+  const rem = r.headers.get('x-ratelimit-remaining');
+  if (rem !== null) rate = {rem:+rem, lim:+r.headers.get('x-ratelimit-limit'), reset:+r.headers.get('x-ratelimit-reset') * 1000};
+  if (r.status === 304 && e) return e.data;
+  if (!r.ok){
+    const ra = r.headers.get('retry-after');
+    if (r.status === 429 || (r.status === 403 && (rem === '0' || ra)))
+      throw new GhErr(429, 'rate', ra ? Date.now() + ra * 1000 : rate.reset);
+    if (r.status === 401) throw new GhErr(401, 'token');
+    if (r.status === 404) throw new GhErr(404, 'missing');
+    throw new GhErr(r.status, 'http');
+  }
+  const data = await r.json();
+  const tag = r.headers.get('etag');
+  if ((viaRelay || cfg.token) && tag) etags.set(path, {etag: tag, data});
+  return data;
+}
+
+async function gql(query, variables){
+  const r = await fetch(API + '/graphql', {method:'POST', headers:{Authorization:'Bearer ' + cfg.token, 'Content-Type':'application/json'}, body: JSON.stringify({query, variables})});
+  if (!r.ok) throw new GhErr(r.status, 'gql');
+  return r.json();
+}
+
+const who = c => ({
+  login: c && c.author ? c.author.login : null,
+  author: (c && c.commit && c.commit.author && c.commit.author.name) || '',
+  avatar: c && c.author ? c.author.avatar_url : null
+});
+
+function checksOf(d){
+  const runs = (d && d.check_runs) || [];
+  if (!runs.length) return {s:'none', n:0};
+  const bad = runs.filter(x => x.status === 'completed' && ['failure','timed_out','action_required','startup_failure','cancelled'].includes(x.conclusion));
+  const pend = runs.filter(x => x.status !== 'completed');
+  if (bad.length) return {s:'fail', n:runs.length, bad:bad.length, name:bad[0].name};
+  if (pend.length) return {s:'pend', n:runs.length, pend:pend.length};
+  return {s:'pass', n:runs.length};
+}
+
+async function checksFor(R, sha){
+  const c = cache.chk[sha];
+  if (c && c.s !== 'pend') return c;
+  try { const v = checksOf(await gh(`${R}/commits/${sha}/check-runs?per_page=50`)); cache.chk[sha] = v; return v; }
+  catch (e) { if (e.status === 429 || e.status === 401) throw e; return c || {s:'none', n:0}; }
+}
+
+const PROJ_Q = `query($o:String!,$n:String!){repository(owner:$o,name:$n){projectsV2(first:5){nodes{title url closed items(first:100){nodes{fieldValueByName(name:"Status"){... on ProjectV2ItemFieldSingleSelectValue{name}} content{__typename ... on Issue{title number url state assignees(first:1){nodes{login avatarUrl}}} ... on PullRequest{title number url state} ... on DraftIssue{title}}}}}}}}`;
+
+async function loadBoard(o, n){
+  try {
+    let j;
+    if (relay.proxy) { const r = await fetch(cfg.relay + '/board', {cache:'no-store'}); if (!r.ok) return {err:'other'}; j = await r.json(); }
+    else j = await gql(PROJ_Q, {o, n});
+    const pv = j.data && j.data.repository && j.data.repository.projectsV2;
+    if (!pv) return {err: j.errors && j.errors.some(x => x.type === 'INSUFFICIENT_SCOPES') ? 'scope' : 'other'};
+    const p = (pv.nodes || []).find(x => x && !x.closed);
+    if (!p) return null;
+    const cols = new Map();
+    for (const it of p.items.nodes){
+      const c = it.content || {};
+      const st = (it.fieldValueByName && it.fieldValueByName.name) || 'No status';
+      if (!cols.has(st)) cols.set(st, []);
+      const a = c.assignees && c.assignees.nodes[0];
+      cols.get(st).push({title: c.title || 'Untitled', number: c.number, url: c.url, who: a ? a.login : ''});
+    }
+    return {title: p.title, url: p.url, cols: [...cols].map(([name, items]) => ({name, items}))};
+  } catch { return {err:'other'}; }
+}
+
+let again = false;
+async function refresh(){
+  if (busy) { again = true; return; }
+  busy = true; $('refreshBtn').classList.add('spin');
+  const [o, n] = cfg.repo.split('/');
+  const R = `/repos/${encodeURIComponent(o)}/${encodeURIComponent(n || '')}`;
+  try {
+    const [branches, pulls, issuesRaw] = await Promise.all([
+      gh(`${R}/branches?per_page=100`),
+      gh(`${R}/pulls?state=open&per_page=50`),
+      gh(`${R}/issues?state=open&per_page=40`)
+    ]);
+    const base = branches.find(b => b.name === cfg.base);
+    if (!base) throw new GhErr(404, 'base');
+    const bsha = base.commit.sha;
+
+    if (!cache.main || cache.main.sha !== bsha){
+      const cs = await gh(`${R}/commits?sha=${encodeURIComponent(cfg.base)}&per_page=8`);
+      cache.main = {sha: bsha, commits: cs.map(c => ({sha: c.sha, msg: c.commit.message.split('\n')[0], date: c.commit.committer.date, ...who(c)}))};
+    }
+    if (!cache.rules || Date.now() - cache.rules.at > 30 * 60e3){
+      let rules = [];
+      try { rules = await gh(`${R}/rules/branches/${encodeURIComponent(cfg.base)}`); } catch (e) { if (e.status === 429) throw e; }
+      cache.rules = {at: Date.now(), list: (rules || []).map(r => ({type: r.type, p: r.parameters || {}}))};
+    }
+
+    const others = branches.filter(b => b.name !== cfg.base);
+    const lanes = await Promise.all(others.map(async b => {
+      const key = bsha + '..' + b.commit.sha;
+      let c = cache.cmp[key];
+      if (!c){
+        const d = await gh(`${R}/compare/${bsha}...${b.commit.sha}`);
+        const list = d.commits || [];
+        const head = list.length ? list[list.length - 1] : d.merge_base_commit;
+        const h = who(head);
+        c = {ahead: d.ahead_by, behind: d.behind_by, date: head.commit.committer.date, msg: head.commit.message.split('\n')[0], ...h,
+             unlinked: list.some(x => !x.author)};
+        cache.cmp[key] = c;
+      }
+      return {name: b.name, sha: b.commit.sha, ...c};
+    }));
+
+    const prs = await Promise.all(pulls.map(async p => {
+      const dk = `${p.number}:${p.head.sha}:${p.base.sha}`;
+      let det = cache.pr[dk];
+      if (!det){
+        const d = await gh(`${R}/pulls/${p.number}`);
+        det = {mergeable: d.mergeable, mstate: d.mergeable_state, add: d.additions, del: d.deletions, files: d.changed_files};
+        if (d.mergeable !== null) cache.pr[dk] = det;
+      }
+      const rk = `${p.number}:${p.updated_at}`;
+      let rev = cache.rev[rk];
+      if (!rev){
+        const rs = await gh(`${R}/pulls/${p.number}/reviews?per_page=100`);
+        const mine = rs.filter(r => r.user && r.user.login.toLowerCase() === cfg.revLogin.toLowerCase() && ['APPROVED','CHANGES_REQUESTED','DISMISSED'].includes(r.state));
+        const last = mine[mine.length - 1];
+        rev = last ? {state: last.state, sha: last.commit_id, at: last.submitted_at} : {state: 'NONE'};
+        cache.rev[rk] = rev;
+      }
+      const chk = await checksFor(R, p.head.sha);
+      const fork = p.head.repo && p.head.repo.full_name.toLowerCase() !== cfg.repo.toLowerCase();
+      return {num: p.number, fork, title: p.title, url: p.html_url, draft: p.draft, user: p.user.login, avatar: p.user.avatar_url,
+              head: fork ? `${p.head.label}` : p.head.ref, headRef: p.head.ref, headSha: p.head.sha, base: p.base.ref, created: p.created_at,
+              updated: p.updated_at, requested: (p.requested_reviewers || []).map(u => u.login.toLowerCase()), det, rev, chk};
+    }));
+
+    const mainChk = await checksFor(R, bsha);
+    let board = null;
+    if (cfg.token || relay.proxy) board = await loadBoard(o, n);
+
+    const issues = issuesRaw.filter(i => !i.pull_request).map(i => ({num: i.number, title: i.title, url: i.html_url, updated: i.updated_at,
+      who: i.assignees && i.assignees[0] ? i.assignees[0].login : '', avatar: i.assignees && i.assignees[0] ? i.assignees[0].avatar_url : '',
+      labels: (i.labels || []).map(l => ({name: l.name, color: /^[0-9a-f]{6}$/i.test(l.color) ? l.color : '888888'}))}));
+
+    snap = {at: Date.now(), protectedFlag: base.protected, rules: cache.rules.list, main: cache.main, mainChk, lanes, prs, issues, board};
+    lastOk = snap.at; errState = null;
+    trimCache();
+    cache.snap = snap; cache.at = lastOk;
+    store.set('gkwall.cache', cache);
+  } catch (e) {
+    errState = e instanceof GhErr ? e : new GhErr(-1, 'bug');
+    if (!(e instanceof GhErr)) console.error(e);
+  } finally {
+    busy = false; $('refreshBtn').classList.remove('spin');
+    render(); schedule();
+    if (again) { again = false; setTimeout(refresh, 1500); }
+  }
+}
+
+function trimCache(){
+  const keep = (obj, max) => { const k = Object.keys(obj); if (k.length > max) for (const x of k.slice(0, k.length - max)) delete obj[x]; };
+  keep(cache.cmp, 80); keep(cache.pr, 80); keep(cache.rev, 80); keep(cache.chk, 120);
+}
+
+function schedule(){
+  clearTimeout(timer);
+  let wait = relay.live === 'on' ? 600e3 : (cfg.token || relay.proxy) ? 60e3 : 300e3;
+  if (errState && errState.status === 429 && errState.reset) wait = Math.max(wait, errState.reset - Date.now() + 5e3);
+  else if (rate.rem !== undefined && rate.rem < (cfg.token || relay.proxy ? 50 : 8) && rate.reset) wait = Math.max(wait, rate.reset - Date.now() + 5e3);
+  else if (errState && errState.status === 0) wait = 60e3;
+  nextAt = Date.now() + wait;
+  timer = setTimeout(() => {
+    if (Date.now() - loadedAt > 6 * 3600e3 && !busy) { location.reload(); return; }
+    refresh();
+  }, wait);
+}
+
+/* ---------- live relay ---------- */
+let rtClient = null, rtChan = null, kickT = 0;
+function loadScript(src){
+  return new Promise((ok, no) => {
+    if (window.supabase && window.supabase.createClient) return ok();
+    const s = document.createElement('script'); s.src = src; s.async = true; s.onload = ok; s.onerror = no; document.head.append(s);
+  });
+}
+async function connectRelay(){
+  if (rtChan && rtClient) { try { rtClient.removeChannel(rtChan); } catch {} }
+  rtChan = null; relay = {info: null, proxy: false, live: 'off', lastEvent: 0}; renderLive();
+  if (!cfg.relay || !/^https:\/\//.test(cfg.relay)) return;
+  relay.live = 'connecting'; renderLive();
+  try {
+    const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 8000);
+    const r = await fetch(cfg.relay + '/health', {cache:'no-store', signal: ctl.signal}); clearTimeout(to);
+    const info = await r.json();
+    if (!info.ok || (info.repo || '').toLowerCase() !== cfg.repo.toLowerCase()) throw new Error('relay is for ' + info.repo);
+    relay.info = info; relay.proxy = !!info.proxy;
+    await loadScript(SUPABASE_JS);
+    rtClient = rtClient || window.supabase.createClient(info.realtime.url, info.realtime.key, {auth:{persistSession:false, autoRefreshToken:false, detectSessionInUrl:false}});
+    rtChan = rtClient.channel(info.topic, {config:{broadcast:{self:false}}})
+      .on('broadcast', {event: info.event || 'github'}, () => liveKick())
+      .subscribe(st => {
+        const was = relay.live;
+        relay.live = st === 'SUBSCRIBED' ? 'on' : (st === 'CLOSED' ? 'off' : 'down');
+        renderLive();
+        if (relay.live === 'on' && was === 'down') refresh();
+        else if (relay.live !== 'on') schedule();
+      });
+  } catch (e) {
+    console.warn('Live relay unavailable:', e && e.message);
+    relay.live = 'down'; renderLive(); schedule();
+  }
+}
+let lastLiveRun = 0;
+function liveKick(){
+  relay.lastEvent = Date.now();
+  const el = $('live'); el.classList.remove('ping'); void el.offsetWidth; el.classList.add('ping');
+  // Anyone can post to the public live channel, so an event is only a hint:
+  // one refresh per window, and never spend the last of GitHub's hourly limit on it.
+  if (kickT) return;
+  const authed = relay.proxy || cfg.token;
+  if (!authed && rate.rem !== undefined && rate.rem < 15) return;
+  const wait = Math.max(authed ? 1200 : 4000, (authed ? 3e3 : 20e3) - (Date.now() - lastLiveRun));
+  kickT = setTimeout(() => { kickT = 0; lastLiveRun = Date.now(); refresh(); }, wait);
+}
+function renderLive(){
+  const el = $('live'), t = $('liveTxt');
+  el.hidden = !cfg.relay;
+  el.classList.toggle('green', relay.live === 'on');
+  el.classList.toggle('yellow', relay.live === 'down');
+  el.classList.toggle('on', relay.live === 'on');
+  t.textContent = relay.live === 'on' ? 'Live' : relay.live === 'connecting' ? 'Connecting live…' : 'Live link down, checking on a timer';
+}
+
+/* ---------- time ---------- */
+function ago(iso){
+  const s = (Date.now() - new Date(iso)) / 1000;
+  if (s < 60) return 'just now';
+  if (s < 3600) return `${Math.round(s / 60)} min ago`;
+  if (s < 86400) return `${Math.round(s / 3600)} h ago`;
+  const d = Math.round(s / 86400);
+  if (d === 1) return 'yesterday';
+  if (d < 21) return `${d} days ago`;
+  if (d < 60) return `${Math.round(d / 7)} weeks ago`;
+  return new Date(iso).toLocaleDateString([], {day:'numeric', month:'short'});
+}
+const hm = t => new Date(t).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+const mmss = ms => { const s = Math.max(0, Math.round(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+
+/* ---------- state logic ---------- */
+const isRev = l => l && l.toLowerCase() === cfg.revLogin.toLowerCase();
+const RN = () => cfg.revName || cfg.revLogin;
+
+function prState(p){
+  const d = p.det || {}, c = p.chk || {}, rv = p.rev || {};
+  const own = isRev(p.user);
+  if (p.draft) return {k:'draft', tone:'', chip:'Draft', next:'Mark it "Ready for review" when the work is done.'};
+  if (rv.state === 'CHANGES_REQUESTED' && !p.requested.includes(cfg.revLogin.toLowerCase()))
+    return {k:'fix', tone:'red', chip:'Changes requested', next:`${RN()} asked for changes: fix them, commit and push. The PR updates itself.`};
+  if (d.mergeable === false || d.mstate === 'dirty')
+    return {k:'conflict', tone:'red', chip:'Conflicts with ' + p.base, next:`Bring ${p.base} into the branch and fix the conflicts:`, cmd:`git pull origin ${p.base}`};
+  if (c.s === 'fail') return {k:'failing', tone:'red', chip:'Checks failed', next:`"${c.name}" failed: open the PR's Checks tab to see why.`};
+  if (own) return {k:'own', tone:'purple', chip:`${RN()}'s PR`, next:'Squash and merge when checks pass.'};
+  if (rv.state === 'APPROVED' && rv.sha === p.headSha) return {k:'approved', tone:'purple', chip:'Approved', next:'Squash and merge on GitHub.'};
+  if (rv.state === 'APPROVED') return {k:'wait', tone:'yellow', chip:`Waiting for ${RN()}`, next:`New commits since the approval, so ${RN()} looks again.`};
+  return {k:'wait', tone:'yellow', chip:`Waiting for ${RN()}`, next:`${RN()} reviews it on GitHub.`};
+}
+
+function laneState(l, pr){
+  if (pr) { const s = prState(pr); return {...s, pr}; }
+  if (l.ahead === 0) return {k:'merged', tone:'', chip:'Nothing new', next:`Everything here is already in ${cfg.base}. Delete the branch, or start new work from ${cfg.base}.`};
+  if (l.behind > 0) return {k:'nopr', tone:'yellow', chip:'No PR yet', next:`Bring in ${plural(l.behind, 'new commit')} from ${cfg.base}, then open a pull request:`, cmd:`git pull origin ${cfg.base}`};
+  return {k:'nopr', tone:'yellow', chip:'No PR yet', next:`Up to date. Push it and open a pull request into ${cfg.base}.`, link:true};
+}
+
+const ORDER = {fix:0, conflict:0, failing:0, wait:1, approved:2, own:2, draft:3, nopr:4, merged:5};
+
+/* ---------- render ---------- */
+function avatar(url, name, sm){
+  const ini = esc((name || '?').replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase() || '?');
+  return `<span class="av${sm ? ' sm' : ''}">${url ? `<img src="${esc(url + (url.includes('?') ? '&' : '?') + 's=80')}" alt="" loading="lazy" onerror="this.remove()">` : ''}${url ? '' : ini}</span>`;
+}
+
+function render(){
+  const ghUrl = `https://github.com/${cfg.repo}`;
+  $('repoLink').href = ghUrl; $('repoLink').textContent = cfg.repo.split('/')[1] || cfg.repo;
+  $('guideLink').href = `${ghUrl}/blob/${encodeURIComponent(cfg.base)}/Wes-Eng-Git-card.pdf`;
+  $('lastStep').textContent = `${RN()} reviews, then squash and merge`;
+  renderErr();
+  if (!snap) {
+    if (errState) $('headline').textContent = {429:"GitHub's free hourly limit is used up", 401:'GitHub refused the token', 404:"Can't find the repository", 0:"Can't reach GitHub"}[errState.status] || 'GitHub answered with an error';
+    renderStatus(); return;
+  }
+
+  const prByHead = new Map(snap.prs.filter(p => !p.fork).map(p => [p.headRef, p]));
+  const lanes = snap.lanes.map(l => ({...l, st: laneState(l, prByHead.get(l.name))}))
+    .sort((a, b) => (ORDER[a.st.k] - ORDER[b.st.k]) || (new Date(b.date) - new Date(a.date)));
+  const prs = snap.prs.map(p => ({...p, st: prState(p)})).sort((a, b) => (ORDER[a.st.k] - ORDER[b.st.k]) || (new Date(a.created) - new Date(b.created)));
+
+  // headline: the finding
+  const waiting = prs.filter(p => p.st.k === 'wait' && p.base === cfg.base).length;
+  const fixes = prs.filter(p => ['fix','conflict','failing'].includes(p.st.k)).length;
+  const ready = prs.filter(p => ['approved','own'].includes(p.st.k)).length;
+  const loose = lanes.filter(l => l.st.k === 'nopr').length;
+  let h;
+  if (waiting) h = `<span class="n">${waiting}</span> ${waiting === 1 ? 'pull request is' : 'pull requests are'} waiting for ${esc(RN())}`;
+  else if (fixes) h = `<span class="n">${fixes}</span> ${fixes === 1 ? 'pull request needs' : 'pull requests need'} a fix from its author`;
+  else if (ready) h = `${plural(ready, 'pull request')} ready to squash and merge`;
+  else if (loose) h = `${loose === 1 ? '1 branch has' : loose + ' branches have'} work that isn't in a pull request yet`;
+  else h = `All clear: ${esc(cfg.base)} has everything`;
+  $('headline').innerHTML = h;
+
+  // rule chip
+  const pr = snap.rules.find(r => r.type === 'pull_request');
+  let rule;
+  if (pr) {
+    const n = pr.p.required_approving_review_count || 0;
+    rule = `<span class="chip green">${icon('lock')} ${esc(cfg.base)} needs a PR${n ? ` and ${n === 1 ? 'an approval' : n + ' approvals'}` : ''}${pr.p.require_code_owner_review ? ` from ${esc(RN())}` : ''}</span>`;
+  } else if (snap.protectedFlag) rule = `<span class="chip green">${icon('lock')} ${esc(cfg.base)} is protected</span>`;
+  else rule = `<span class="chip yellow">${icon('warn')} ${esc(cfg.base)} isn't protected yet: direct pushes still work</span>`;
+  $('rule').innerHTML = rule;
+
+  renderLanes(lanes);
+  renderPrs(prs);
+  renderMain();
+  renderIssues();
+  renderStatus();
+  $('subline').textContent = `${plural(snap.lanes.length, 'branch', 'branches')} besides ${cfg.base} · ${plural(snap.prs.length, 'open pull request')} · ${plural(snap.issues.length, 'open issue')}`;
+  rendered = true;
+}
+
+let rendered = false;
+function sig(id, s){ const old = prevSig[id]; prevSig[id] = s; return rendered && old !== s ? ' fresh' : ''; }
+
+function nextHtml(st, compareUrl){
+  let s = `<div class="next"><span class="lbl">Next</span><span>${esc(st.next)}</span>`;
+  if (st.cmd) s += `<code>${esc(st.cmd)}</code>`;
+  if (st.link && compareUrl) s += `<a href="${esc(compareUrl)}" target="_blank" rel="noopener">Open a PR</a>`;
+  return s;
+}
+
+function renderLanes(lanes){
+  const m = snap.main, mc = m.commits[0];
+  let html = `<div class="mainrow"><span class="name">${esc(cfg.base)}</span>${chkChip(snap.mainChk, true)}<span class="msg">${mc ? esc(mc.msg) : ''}</span><span class="by">${mc ? esc(mc.login || mc.author) + ' · ' + ago(mc.date) : ''}</span><code class="sha">${esc(m.sha.slice(0, 7))}</code></div>`;
+  if (!lanes.length) html += `<p class="empty">Only <b>${esc(cfg.base)}</b> exists right now. To start a change, make a branch (step 2 below) and push it. It appears here as a lane.</p>`;
+  const shown = lanes.slice(0, 20);
+  for (const l of shown){
+    const st = l.st, p = st.pr;
+    const side = p ? `<a class="chip ${st.tone}" href="${esc(p.url)}" target="_blank" rel="noopener">${icon('pr')} #${p.num} · ${esc(st.chip)}</a>` : `<span class="chip ${st.tone}">${esc(st.chip)}</span>`;
+    const by = l.login || l.author;
+    const cmp = `https://github.com/${cfg.repo}/compare/${encodeURIComponent(cfg.base)}...${encodeURIComponent(l.name)}?expand=1`;
+    html += `<div class="lane${sig('l:' + l.name, l.sha + st.k)}">
+      <div class="who">${avatar(l.avatar, by)}<div><div class="nm">${esc(l.name)}</div><div class="sub">${esc(by)} · ${ago(l.date)}</div></div></div>
+      <div class="track" data-a="${l.ahead}" data-b="${l.behind}"><svg role="img" aria-label="${plural(l.ahead, 'commit')} ahead, ${plural(l.behind, 'commit')} behind ${esc(cfg.base)}"></svg></div>
+      <div class="side">${side}</div>
+      ${nextHtml(st, cmp)}${l.unlinked && l.ahead ? `<span class="note">Commits use an email GitHub doesn't know. Fix with <code>git config --global user.email</code> and your GitHub email.</span>` : ''}</div>
+    </div>`;
+  }
+  $('lanes').innerHTML = html;
+  drawTracks();
+  fit($('lanes'), '.lane', lanes.length - shown.length, 'more branch', 'more branches');
+}
+
+const wallMode = matchMedia('(min-width:1100px) and (min-height:640px)');
+function fit(el, sel, extra, one, many){
+  el._fit = [sel, extra, one, many];
+  const items = [...el.querySelectorAll(':scope > ' + sel)];
+  for (const i of items) i.hidden = false;
+  el.querySelectorAll(':scope > .more').forEach(m => m.remove());
+  const more = document.createElement('p'); more.className = 'more';
+  let hidden = 0;
+  const label = () => { const n = hidden + extra; more.textContent = n ? `+ ${plural(n, one, many)}` : ''; more.hidden = !n; };
+  el.append(more); label();
+  if (!wallMode.matches) return;
+  while (el.scrollHeight > el.clientHeight + 1 && hidden < items.length - 1){
+    items[items.length - 1 - hidden].hidden = true; hidden++; label();
+  }
+}
+
+function refit(){
+  for (const id of ['lanes', 'prs', 'commits', 'issues']) { const el = $(id); if (el._fit && el.isConnected) fit(el, ...el._fit); }
+}
+
+function drawTracks(){
+  for (const t of document.querySelectorAll('.track')){
+    const s = t.querySelector('svg'), W = t.clientWidth, H = t.clientHeight;
+    if (!W) continue;
+    const a = +t.dataset.a, b = +t.dataset.b;
+    const rp = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    const yM = Math.round(H * .74), yB = Math.round(H * .3), fx = 8, lab = rp * 5.6, cap = 40, rd = rp * .24, rt = rp * .2;
+    const nA = Math.min(a, cap), nB = Math.min(b, cap);
+    const u = Math.max(rp * .3, Math.min(rp * 1.1, (W - fx - lab - 16) / Math.max(nA, nB, 4)));
+    let g = '';
+    const endM = fx + u * Math.max(nB, .6);
+    g += `<line class="ml" x1="0" y1="${yM}" x2="${endM + 4}" y2="${yM}"/>`;
+    for (let i = 1; i <= nB; i++) g += `<circle class="tick" cx="${fx + u * i}" cy="${yM}" r="${rt}"/>`;
+    g += `<circle class="fork" cx="${fx}" cy="${yM}" r="${rt}"/>`;
+    const bl = b ? `${b > cap ? cap + '+' : b} behind` : `up to date`;
+    g += `<text x="${endM + rp * .7}" y="${yM + rp * .28}" class="${b ? 'y' : 'g'}">${bl}</text>`;
+    if (nA){
+      const endA = fx + u * nA;
+      g += `<path class="bl" d="M${fx} ${yM} C ${fx + u * .55} ${yM}, ${fx + u * .3} ${yB}, ${fx + u} ${yB} L ${endA} ${yB}"/>`;
+      for (let i = 1; i <= nA; i++) g += `<circle class="dot" cx="${fx + u * i}" cy="${yB}" r="${rd}"/>`;
+      g += `<text x="${endA + rp * .7}" y="${yB + rp * .28}">${a > cap ? cap + '+' : a} ahead</text>`;
+    }
+    s.innerHTML = g;
+  }
+}
+
+function chkChip(c, small){
+  if (!c || c.s === 'none') return small ? '' : `<span class="chip">No checks</span>`;
+  if (c.s === 'fail') return `<span class="chip red">${icon('x')} Checks failed</span>`;
+  if (c.s === 'pend') return `<span class="chip yellow">${icon('clock')} Checks running</span>`;
+  return `<span class="chip green">${icon('check')} Checks passed</span>`;
+}
+
+function renderPrs(prs){
+  const toBase = prs.filter(p => p.base === cfg.base).length;
+  $('prMeta').textContent = prs.length ? `${prs.length} open · ${toBase} into ${cfg.base}` : '';
+  if (!prs.length){
+    $('prs').innerHTML = `<p class="empty"><b>No open pull requests.</b> When your branch is pushed, GitHub shows a <b>Compare &amp; pull request</b> button on the repo page. Every change reaches ${esc(cfg.base)} through one, reviewed by ${esc(RN())}.</p>`;
+    return;
+  }
+  const shown = prs.slice(0, 20);
+  let html = '';
+  for (const p of shown){
+    const st = p.st, d = p.det || {};
+    const facts = [chkChip(p.chk, true)];
+    if (d.mergeable === true) facts.push(`<span class="chip">${icon('check')} No conflicts</span>`);
+    const size = d.add !== undefined ? `<span>+${d.add} −${d.del} in ${plural(d.files, 'file')}</span>` : '';
+    html += `<article class="pr${sig('p:' + p.num, p.updated + st.k + (p.chk && p.chk.s))}">
+      <div class="pr-top"><span class="num">#${p.num}</span><h3><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a></h3><span class="chip ${st.tone}">${esc(st.chip)}</span></div>
+      <div class="pr-meta">${avatar(p.avatar, p.user, true)}<span>${esc(p.user)}</span><span class="ref">${esc(p.head)} → ${esc(p.base)}</span><span>${ago(p.created)}</span>${size}${facts.join('')}</div>
+      ${nextHtml(st)}</div>
+    </article>`;
+  }
+  $('prs').innerHTML = html;
+  fit($('prs'), '.pr', prs.length - shown.length, 'more pull request');
+}
+
+function renderMain(){
+  const cs = snap.main.commits;
+  $('mainMeta').textContent = cs.length ? `last change ${ago(cs[0].date)}` : '';
+  $('commits').innerHTML = cs.slice(0, 8).map(c => {
+    const m = c.msg.match(/^Merge pull request #(\d+)/) || c.msg.match(/\(#(\d+)\)$/);
+    const msg = c.msg.replace(/^Merge pull request #\d+ from \S+/, 'Merged');
+    return `<div class="row${sig('c:' + c.sha, 1)}">${avatar(c.avatar, c.login || c.author, true)}<span class="t">${esc(msg)}</span>${m ? `<span class="chip">PR #${esc(m[1])}</span>` : ''}<span class="m">${esc(c.login || c.author)} · ${ago(c.date)}</span><code class="sha">${esc(c.sha.slice(0, 7))}</code></div>`;
+  }).join('') || `<p class="empty">No commits yet.</p>`;
+  fit($('commits'), '.row', 0, 'more commit');
+}
+
+function renderIssues(){
+  const b = snap.board;
+  if (b && !b.err){
+    $('h-issues').textContent = 'Project board';
+    $('issueMeta').innerHTML = `<a href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.title)}</a>`;
+    $('issues').innerHTML = `<div class="board">${b.cols.map(c => `<div><h3>${esc(c.name)} <span>${c.items.length}</span></h3>${
+      /done/i.test(c.name) ? '' : c.items.slice(0, 4).map(i => `<div class="card">${i.number ? '#' + i.number + ' ' : ''}${esc(i.title)}${i.who ? ' · ' + esc(i.who) : ''}</div>`).join('')}</div>`).join('')}</div>`;
+    return;
+  }
+  $('h-issues').textContent = 'Issues';
+  const is = snap.issues;
+  $('issueMeta').textContent = is.length ? `${is.length} open` : (b && b.err === 'scope' ? 'token needs read:project for the board' : '');
+  if (!is.length){
+    $('issues').innerHTML = `<p class="empty"><b>No open issues.</b> Turn each to-do into one: Issues → New issue, then assign yourself. Mention it in your PR with <code>Closes #12</code> and it closes on merge.</p>`;
+    return;
+  }
+  $('issues').innerHTML = is.slice(0, 20).map(i => `<div class="row${sig('i:' + i.num, i.updated)}"><span class="m">#${i.num}</span><a class="t" href="${esc(i.url)}" target="_blank" rel="noopener">${esc(i.title)}</a>${i.labels.slice(0, 2).map(l => `<span class="m"><span class="lbldot" style="background:#${l.color}"></span>${esc(l.name)}</span>`).join('')}${i.who ? avatar(i.avatar, i.who, true) : '<span class="m">unassigned</span>'}</div>`).join('')
+;
+  fit($('issues'), '.row', Math.max(0, is.length - 20), 'more issue');
+}
+
+function renderErr(){
+  const e = errState;
+  if (!e) { $('err').innerHTML = ''; return; }
+  const since = lastOk ? ` Showing what was there at ${hm(lastOk)}.` : '';
+  const msg = {
+    429: `GitHub's limit of ${rate.lim || 60} requests an hour is used up until ${e.reset ? hm(e.reset) : 'the top of the hour'}.${since} Adding a token in settings lifts the limit.`,
+    401: `GitHub refused the token. Open settings and paste a new one, or remove it.${since}`,
+    404: e.message === 'base' ? `There's no branch called "${cfg.base}" in ${cfg.repo}. Check settings.` : `Can't find ${cfg.repo} on GitHub. Check the name in settings.`,
+    0: `Can't reach GitHub. Trying again every minute.${since}`
+  }[e.status] || `Something went wrong talking to GitHub (${e.status > 0 ? 'error ' + e.status : 'see the console'}). Trying again soon.${since}`;
+  $('err').innerHTML = `<div class="err${e.status === 429 || e.status === 0 ? ' warn' : ''}" role="status">${esc(msg)}</div>`;
+}
+
+function renderStatus(){
+  const parts = [];
+  if (busy) parts.push('Refreshing…');
+  else if (lastOk) parts.push(`Updated ${hm(lastOk)}`);
+  if (!busy && nextAt) parts.push(`next in ${mmss(nextAt - Date.now())}`);
+  if (rate.lim) parts.push(`${rate.rem}/${rate.lim} left`);
+  $('updated').textContent = parts.join(' · ') || 'Connecting to GitHub';
+}
+
+/* ---------- settings ---------- */
+const dlg = $('dlg');
+function openSettings(){
+  $('fRepo').value = cfg.repo; $('fBase').value = cfg.base; $('fRelay').value = cfg.relay; $('fRevLogin').value = cfg.revLogin; $('fRevName').value = cfg.revName; $('fToken').value = cfg.token;
+  if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+}
+$('setBtn').addEventListener('click', openSettings);
+$('cancelSet').addEventListener('click', () => dlg.close());
+$('clearTok').addEventListener('click', () => { $('fToken').value = ''; });
+$('setForm').addEventListener('submit', ev => {
+  ev.preventDefault();
+  const repo = $('fRepo').value.trim().replace(/^https?:\/\/github\.com\//, '').replace(/\/+$/, '');
+  const next = {repo: /^[\w.-]+\/[\w.-]+$/.test(repo) ? repo : cfg.repo, base: $('fBase').value.trim() || 'main',
+    revLogin: $('fRevLogin').value.trim() || DEF.revLogin, revName: $('fRevName').value.trim() || $('fRevLogin').value.trim() || DEF.revName, token: $('fToken').value.trim(),
+    relay: $('fRelay').value.trim().replace(/\/+$/, '')};
+  const changedRepo = next.repo !== cfg.repo || next.base !== cfg.base;
+  const relayUrlInUse = cfg.relay;
+  cfg = next; store.set('gkwall.cfg', cfg); etags.clear();
+  if (changedRepo) { cache = {repo: cfg.repo, cmp:{}, pr:{}, rev:{}, chk:{}}; snap = null; lastOk = 0; }
+  cache.rev = {};
+  const relayChanged = next.relay !== relayUrlInUse;
+  dlg.close(); render(); refresh();
+  if (relayChanged) connectRelay();
+});
+$('refreshBtn').addEventListener('click', () => refresh());
+document.addEventListener('keydown', e => {
+  if (dlg.open || e.target.closest('input')) return;
+  if (e.key === 'r') refresh();
+  if (e.key === 's') openSettings();
+  if (e.key === 'f' && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+});
+$('logo').addEventListener('error', function(){ const s = document.createElement('span'); s.className = 'logo-txt'; s.textContent = 'Wes Eng'; this.replaceWith(s); });
+
+/* wall niceties: hide the cursor when idle, redraw lanes on resize, refresh when the tab comes back */
+let idleT = 0;
+document.addEventListener('mousemove', () => { document.body.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => document.body.classList.add('idle'), 4000); });
+document.dispatchEvent(new Event('mousemove'));
+const ro = new ResizeObserver(() => { drawTracks(); refit(); });
+ro.observe($('lanes')); ro.observe(document.querySelector('.grid'));
+if (document.fonts) document.fonts.addEventListener('loadingdone', () => { drawTracks(); refit(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - lastOk > 120e3) refresh(); });
+setInterval(() => { renderStatus(); if (snap && !busy && Math.floor(Date.now() / 1000) % 30 === 0) render(); }, 1000);
+
+render();
+renderLive();
+connectRelay().finally(refresh);
+}
+</script>
+</body>
+</html>
