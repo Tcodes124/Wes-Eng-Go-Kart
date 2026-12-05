@@ -36,14 +36,13 @@ The BOM has two levels, the way production BOMs are usually split:
 
 This revision is a draft. Every block on the diagram that is part of the
 telemetry system has a line. The diagram draws each pending owner decision
-(D1 to D7 and N1 to N5, listed in the diagram's pending-decisions key and in
-`KartHub_functional_block_diagram_rev2026-12-03_notes.md` in the repo root) as its recommended option, and the
-BOM lists that option. A line that depends on a decision says so in Notes
+(D1 to D7 and N1 to N5, listed in the diagram's pending-decisions key) as its
+recommended option, and the BOM lists that option. A line that depends on a decision says so in Notes
 (`Pending D3`, `Pending N2`, and so on).
 
 Manufacturer, MPN, Supplier, Supplier PN, prices and lifecycle are filled in
-only for parts that are verified (in the design-notes parts table or, from rev 04,
-in the `part-selection-rev0x.md` files, with distributor link and date) and that no
+only for parts that are verified (checked against the distributor with a link and
+date; from rev 04 the checks are in the `part-selection-rev0x.md` files) and that no
 pending decision touches: 0997005.WXN, LTC4364CMS-2#PBF,
 SMCJ58A, LM5146QRGYRQ1, TPS56637RPAR, TPS62933DRLR, TPS259472ARPWR (dash eFuse
 only), INA237AIDGSR, ASM330LHBTR, NEO-M9N-00B, TCAN1044AVDDFRQ1 (carrier
