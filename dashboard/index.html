@@ -349,7 +349,8 @@ async function gh(path){
   let r;
   try { r = await fetch((viaRelay ? cfg.relay + '/gh' : API) + path, opts); }
   catch { if (viaRelay) { relay.proxy = false; return gh(path); } throw new GhErr(0, 'offline'); }
-  if (viaRelay && r.status >= 500) { relay.proxy = false; return gh(path); }
+  // If the relay can't serve this (down, its token expired or was removed, or it refuses the path), read GitHub directly.
+  if (viaRelay && (r.status >= 500 || r.status === 401 || r.status === 403)) { relay.proxy = false; return gh(path); }
   const rem = r.headers.get('x-ratelimit-remaining');
   if (rem !== null) rate = {rem:+rem, lim:+r.headers.get('x-ratelimit-limit'), reset:+r.headers.get('x-ratelimit-reset') * 1000};
   if (r.status === 304 && e) return e.data;
