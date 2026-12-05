@@ -1,0 +1,17 @@
+# Code owners for the Wes Eng Go Kart repo.
+#
+# GitHub asks the owners below to review every pull request that touches their files,
+# and the "Protect main" ruleset on main will not merge a pull request until one of
+# them approves it.
+#
+# Teddy (@Tcodes124) reviews everything that goes into main.
+#
+# If you later add a line for one folder, the LAST matching line wins and replaces the
+# owners above it for that folder. So keep @Tcodes124 on every line, for example:
+#   /Firmware/  @Tcodes124 @someone-else
+# (With two owners on a line, an approval from either one is enough.)
+
+*            @Tcodes124
+
+# This file and the rest of .github (PR template, workflows) stay Teddy's alone.
+/.github/    @Tcodes124

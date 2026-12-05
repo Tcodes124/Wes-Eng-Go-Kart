@@ -1,0 +1,39 @@
+# Files that never belong in the repo. Git skips everything listed here, so
+# `git add .` from the top folder is safe. KiCad's own junk is listed in
+# Hardware/.gitignore.
+
+# Operating system junk
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*
+
+# Personal editor and tool folders
+.vscode/
+.idea/
+*.swp
+.claude/
+.gstack/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Firmware build output (PlatformIO, Arduino, ESP-IDF, CMake)
+.pio/
+build/
+*.o
+*.elf
+*.bin
+*.hex
+*.map
+
+# Pit dashboard logs
+pit/logs/
+
+# Secrets. Keep real passwords and keys in one of these files on your own
+# computer, and commit an example file with fake values instead.
+.env
+secrets.h
