@@ -1,0 +1,15 @@
+Item,Qty,Designator,Value,Description,Footprint,Mount,DNP,Manufacturer,MPN,Alt Manufacturer,Alt MPN,Supplier,Supplier PN,Unit Price (USD),Ext Price (USD),Lifecycle,Notes
+1,1,,KH-1311,"PCB, dash pod, bare board",,,,,,,,,,,,,Pending D3 for the parts on it.
+4,1,,,"Backlight driver: constant-current buck from 12 V, 9.6 V, 480 mA",,,,,,,,,,,,,"PWM dimming from the dash MCU. If cable drop can pull the dash input near 10 V, use a buck-boost driver. Part not chosen."
+5,1,,,"Connector: 40-pin FPC, LVDS panel",,,,,,,,,,,,,"LVDS x4 + clock from the LVDS serializer, and the backlight string. Part not chosen."
+6,1,,,"Connector: dash, DT 4-pin (12 V, GND, CAN-H, CAN-L), on the enclosure wall",,,,,,,,,,,,,From the KartHub via KH-1503. Part not chosen.
+7,1,,,Dash power in: TVS,,,,,,,,,,,,,Part not chosen.
+8,1,,,Dash power in: reverse-polarity block,,,,,,,,,,,,,Part not chosen.
+9,1,,,5 V LDO: CAN transceiver VCC only,,,,,,,,,,,,,Dissipates well under 1 W at the transceiver's tens of mA. Part not chosen.
+10,1,,,"3.3 V buck: MCU, SDRAM, LVDS serializer, panel logic",,,,,,,,,,,,,An LDO would burn about 4 W. Part not chosen; TPS62933 could be reused but is not checked for this job.
+11,1,,TCAN1044AV-Q1,"CAN transceiver, dash bus",,,,,,,,,,,,,"Pending D3: candidate TCAN1044AVDDFRQ1 (DigiKey, $1.04, 2026-12-03). 120 ohm end of the dash bus. VCC from the 5 V LDO, VIO 3.3 V. Under D3 (b) the TCAN4550 replaces it."
+12,1,,STM32H743,"Dash MCU, LTDC + FDCAN, LVGL gauges",,,,,,,,,,,,,"Pending D3: candidate STM32H743ZIT6 (DigiKey, $19.57, 2026-12-03); STM32H723VET6 ($14.15) if RGB, FMC SDRAM and FDCAN fit in 100 pins (check in CubeMX). The LQFP144 pin-mux is not checked yet."
+13,1,,,"SDRAM frame buffer, 16-bit, on FMC",,,,,,,,,,,,,Pending D3: chip not chosen (none in the parts table). A 1024 x 600 frame at 16 bits per pixel is 1.23 MB.
+14,1,,SN75LVDS83B,"LVDS serializer, RGB to LVDS",,,,,,,,,,,,,"Pending D3: candidate SN75LVDS83BDGGR (DigiKey, $7.35, 2026-12-03). LVDS x4 + clock to the panel."
+15,1,,,Driver controls: lap / acknowledge button,,,,,,,,,,,,,Part and mounting not chosen.
+16,1,,,Driver controls: warning LED,,,,,,,,,,,,,Part not chosen.

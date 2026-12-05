@@ -1,0 +1,46 @@
+Level,Item,Part Number,Description,Qty,UoM,Make/Buy,Manufacturer,MPN,Supplier,Supplier PN,Unit Price (USD),Ext Price (USD),Lifecycle,Sub-BOM,Notes
+0,1,KH-1000,KartHub telemetry system,1,EA,Make,,,,,,,,,"Top level. Block diagram rev 2026-12-03 (B). Each pending decision (D1 to D7, N1 to N5) is listed as its recommended option, as drawn."
+1,2,KH-1100,KartHub carrier assembly (on kart),1,EA,Make,,,,,,,,,
+2,3,KH-1110,KartHub CM5 carrier PCBA,1,EA,Make,,,,,,,,../karthub-carrier/karthub-carrier-bom.csv,
+2,4,,"Compute module, Raspberry Pi CM5, with Wi-Fi and eMMC",1,EA,Buy,,,,,,,,,RAM and eMMC size not chosen. eMMC holds the read-only root and logs. Buy from an approved reseller.
+2,5,,"SSD, M.2 NVMe, 2230 or 2242, optional",1,EA,Buy,,,,,,,,,Optional. Capacity not chosen. PCIe Gen2 x1.
+2,6,,"Antenna, GPS, active, SMA",1,EA,Buy,,,,,,,,,"For NEO-M9N, powered through the carrier bias-T. Mounts on the SMA bulkhead of KH-1509. Part not chosen."
+2,7,,"Antenna, 915 MHz LoRa (kart), SMA",1,EA,Buy,,,,,,,,,Pending D6: type and gain must be inside the chosen module's FCC grant. Mounts on the SMA bulkhead of KH-1510. Part not chosen.
+2,8,,"Antenna, Wi-Fi, 5 GHz, external, SMA, for CM5",1,EA,Buy,,,,,,,,,Pending N3: live video to the pit AP. Mounts on the SMA bulkhead of KH-1511. Part not chosen.
+2,9,,"Camera kit, GMSL2, BE-IIS dual GMSL2 HAT + MAX96717 serializer board, for bring-up on carrier camera port 1",1,EA,Buy,,,,,,,,,"Pending N5: candidate BE-IIS Raspberry Pi Dual GMSL2 Camera HAT (BE-IIS-2CAM, Tindie, $229.00, 2026-12-03) plus one BE-IIS Raspberry Pi GMSL2 Camera Serializer (BE-IIS-GMSL2-SER, Tindie, $79.00, 2026-12-03), about $308 before shipping and duties. US shipping not confirmed: the Tindie pages contradict themselves; ships from Germany, buyer pays duties; about $368 at the listed $60 UPS rate. Confirm with BE-IIS or Lectronz before relying on N5 (b). No camera module in the price: bring-up step 1 adds one autofocus IMX708 module (the validated set-up, not a BOM line) and then tries the line 12 module. Whether a FAKRA cable is included is not checked. The HAT is a Pi 5 HAT+, so on the carrier it needs its own power (power entry not checked). Proves the camera side, not the in-kernel MAX96714 path."
+1,10,KH-1200,Camera assembly (rear wing),1,EA,Make,,,,,,,,,"Pending D2/N5: link decided by the owner on 2026-12-03 (MAX96717 GMSL2); the sensor is drawn as D2 option 0, a fixed-focus IMX708 on our camera board. Under D2 option 3 a sealed ISX031 GMSL2 camera replaces the camera board KH-1210 and lines 12 and 13. Not needed for the first carrier build under N5 (b)."
+2,11,KH-1210,Camera serializer PCBA,1,EA,Make,,,,,,,,../camera-board/camera-board-bom.csv,Pending D2: MAX96717 GMSL2 serializer board. Not built under D2 option 3 (a sealed ISX031 GMSL2 camera replaces it).
+2,12,,"Camera module, IMX708, fixed focus, 2-lane CSI-2, 2304 x 1296 HDR at 30 fps",1,EA,Buy,,,,,,,,,"Pending D2: candidate Arducam B0638 fixed-focus IMX708 (Arducam, $28.99, 2026-12-03); B0308 is discontinued, do not order it. 2 lanes at 900 Mbit/s, RAW10; load the sensor with vcm=off. 3.3 V, 1.1 W max. Rated 0 to +50 C operating: check the sealed-housing temperature at bring-up. D2 option 3 (sealed ISX031 GMSL2 camera) would replace the whole camera board KH-1210 and this module."
+2,13,,"Cable, camera module to serializer board",1,EA,Buy,,,,,,,,,"Pending D2: type and pin count set by the module. The candidate B0638 is on FPC and ships with 15-15 and 15-22 pin FPC cables, so this may not need a separate purchase."
+1,14,KH-1300,Dash pod assembly (steering column),1,EA,Make,,,,,,,,,
+2,15,KH-1310,Dash pod PCBA,1,EA,Make,,,,,,,,../dash-pod/dash-pod-bom.csv,"Pending D3 (drawn as D3 (a), STM32H743)."
+2,16,,"Display, 7 in LVDS panel, 1024 x 600, 1000 nits, 40-pin FPC",1,EA,Buy,,,,,,,,,"LVDS x4 + clock, backlight LED string 9.6 V 480 mA. Part not chosen."
+1,17,KH-1400,"Pit hub assembly (off kart), off-the-shelf",1,EA,Make,,,,,,,,,"Pending D4/N3: drawn as D4 (a), bought units and cables only, no custom PCBA. Laptops join the AP's Wi-Fi."
+2,18,KH-1410,Pit hub PCBA,0,EA,Make,,,,,,,,../pit-hub/pit-hub-bom.csv,Only needed if D4 goes to (b) custom CM4 board or (c) custom board. Qty 0 under D4 (a) as drawn.
+2,19,,"Computer, single-board, Raspberry Pi 4 (relay, record, hardware H.264 decode)",1,EA,Buy,,,,,,,,,"Pending D4/N3: drawn as D4 (a). RAM size, supplier and price not checked. Its power supply and storage are not drawn yet."
+2,20,,"Radio, USB LoRa base, 915 MHz, same certified module as the kart",1,EA,Buy,,,,,,,,,Pending D4/D6: off-the-shelf USB radio carrying the module chosen under D6. Part not chosen.
+2,21,,"Antenna, 915 MHz LoRa, mast",1,EA,Buy,,,,,,,,,Pending D6: type and gain must be inside the module's FCC grant; the mast antenna is the one most likely to exceed it. Part and mounting not chosen.
+2,22,,"Cable, coax, base radio to mast antenna",1,EA,Buy,,,,,,,,,Length and connectors not chosen.
+2,23,,"Switch, Ethernet, small, unmanaged",1,EA,Buy,,,,,,,,,Pending D4/N3: links the AP and the Pi 4 (the Pi 4 has one Ethernet port). Part not chosen.
+2,24,,"Access point, Wi-Fi, 5 GHz, pit-owned, live video",1,EA,Buy,,,,,,,,,"Pending N3: drawn as N3 (a), best effort. Part not chosen."
+2,25,,"Cable, Ethernet patch",2,EA,Buy,,,,,,,,,"Pending D4/N3: AP to switch, and switch to Pi 4. Length not chosen."
+2,26,,"Cable, USB, base radio to Raspberry Pi 4",1,EA,Buy,,,,,,,,,Pending D4: type set by the radio; not needed if the radio plugs straight into the Pi.
+2,27,,"Cable, micro-HDMI to HDMI, Raspberry Pi 4 to pit TV",1,EA,Buy,,,,,,,,,Pending D4: the Pi 4 has micro-HDMI outputs. Length not chosen.
+1,28,KH-1501,"Cable, KartHub feed, traction tap to carrier (feed + return), DT",1,EA,Make,,,,,,,,,Tapped on the main kill switch's load side (N1 (a)); the return lands on system GND at the shunt load side. Wire gauge TBD (Q2); length not chosen. Carries the branch fuse at the tap.
+2,29,,"Fuse, blade, MINI, 58 V, 5 A (KartHub branch fuse, at the tap)",1,EA,Buy,Littelfuse,0997005.WXN,DigiKey,F1873-ND,1.04,1.04,Active,,"Telemetry-harness item, in KH-1501 at the tap. Type locked, but the amp rating follows the tap wire gauge (Q2), so the 5 A rating may change. Interrupts 1000 A at 58 V DC (review R2-01): confirm that is above the pack short-circuit current at the tap (Q2)."
+2,30,,"Fuse holder, inline, MINI blade, for the branch fuse",1,EA,Buy,,,,,,,,,Not drawn; DigiKey lists 0997005.WXN as requiring a holder. Must be rated for the 54.6 V pack and the tap wire gauge (Q2). Part not chosen.
+1,31,KH-1502,"Cable, camera, GMSL2, 50 ohm coax, FAKRA Z both ends",1,EA,Make,,,,,,,,,"Pending N5. GMSL2 at 6 Gbit/s, I2C back channel and 12 V PoC, rear wing to KartHub. Length not chosen. Not needed for the first build under N5 (b)."
+1,32,KH-1503,"Cable, dash, 4-wire (12 V, GND, CAN-H, CAN-L twisted pair), DT 4-pin both ends",1,EA,Make,,,,,,,,,"KartHub to dash pod, dash CAN bus (FDCAN1). Length not chosen."
+1,33,KH-1504,"Cable, key switch to carrier, DT",1,EA,Make,,,,,,,,,Key loop fed from the carrier through a resistor. Length not chosen.
+2,34,,"Switch, key, run / shut down",1,EA,Buy,,,,,,,,,"KartHub power key, wired by KH-1504. Part not chosen."
+1,35,KH-1505,"Cable, Kelvin sense pair, shunt to carrier, DT",1,EA,Make,,,,,,,,,Two sense leads from the shunt's Kelvin terminals to the INA237. Length not chosen.
+2,36,,"Resistor, fusible, sense lead, at the shunt end",2,EA,Buy,,,,,,,,,"Telemetry-harness item, one per sense lead, in KH-1505 at the shunt. Value not chosen."
+1,37,,"Shunt, Kelvin, 4-terminal, in the pack negative lead",1,EA,Buy,,,,,,,,,"Telemetry-harness item, fitted in the kart's pack negative lead (low side); its load side is system GND. Rating and resistance not chosen: set by motor peak current (Q2) and the INA237 input range (+/-163.84 or +/-40.96 mV)."
+1,38,KH-1506,"Cable, vehicle CAN, carrier to motor controller with BMS stub, DT",1,EA,Make,,,,,,,,,"Pending N2: classic CAN on FDCAN2, twisted pair, 250 or 500 kbit/s (Q1). The motor controller is the far 120 ohm end; the BMS stub has no terminator (check). Length not chosen."
+1,39,KH-1507,"Cable, wheel-speed sensor to carrier, DT",1,EA,Make,,,,,,,,,Length not chosen.
+2,40,,"Sensor, wheel speed, Hall, wheel or sprocket",1,EA,Buy,,,,,,,,,Powered from the carrier's current-limited 5 V sensor supply. Part and mounting not chosen.
+1,41,KH-1508,"Cable, NTC thermistors to carrier, DT",1,EA,Make,,,,,,,,,Channel count and length not chosen.
+2,42,,"Thermistor, NTC",,EA,Buy,,,,,,,,,Only temperatures not reported on CAN (Q1). Count and part not chosen.
+1,43,KH-1509,"Cable, GPS antenna lead, carrier to SMA bulkhead",1,EA,Make,,,,,,,,,Board-side connector and length not chosen.
+1,44,KH-1510,"Cable, LoRa antenna lead, carrier to SMA bulkhead",1,EA,Make,,,,,,,,,Board-side connector and length not chosen.
+1,45,KH-1511,"Cable, Wi-Fi antenna lead, CM5 U.FL to SMA bulkhead",1,EA,Make,,,,,,,,,Pending N3. Length not chosen.

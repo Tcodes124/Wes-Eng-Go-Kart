@@ -1,0 +1,2 @@
+Item,Qty,Designator,Value,Description,Footprint,Mount,DNP,Manufacturer,MPN,Alt Manufacturer,Alt MPN,Supplier,Supplier PN,Unit Price (USD),Ext Price (USD),Lifecycle,Notes
+1,1,,KH-1411,"PCB, pit hub, bare board",,,,,,,,,,,,,"Only needed if D4 goes to (b) custom CM4 board or (c) custom board. Under D4 (a), as drawn, the pit hub is off-the-shelf with no custom PCBA (system-bom.csv, KH-1400), so this board is not built and its other lines were removed in rev 02. Fill this BOM in only if D4 changes."
