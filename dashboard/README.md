@@ -22,8 +22,10 @@ The green **Live** chip in the top right means the wall is connected to the rela
 
 Without a token GitHub allows 60 requests an hour for the whole network (everyone at school shares it). Give the relay a read-only token once and every wall reads through it instead, with 5,000 an hour and the Projects board: in Supabase, open the `wes-eng-git-wall` project > Edge Functions > Secrets and add `GITHUB_TOKEN` (a classic token with only `read:project` ticked). No token ever sits on the TV.
 
+The relay only answers browsers on `tcodes124.github.io` (and the page opened as a file), only passes through the handful of read-only GitHub requests the wall makes, and stops at 120 GitHub calls a minute, so the token can't be used for anything else.
+
 Optional hardening: add the same random phrase as `GITHUB_WEBHOOK_SECRET` in those Supabase secrets and as the webhook's Secret in GitHub (repo Settings > Webhooks); the relay then rejects anything GitHub didn't sign.
 
 ## Settings
 
-Repository, base branch and the reviewer (default `Tcodes124`, shown as Teddy) can be changed in settings, or with URL parameters: `?repo=owner/name&base=main&revLogin=Tcodes124&revName=Teddy`.
+Repository, base branch and the reviewer (default `Tcodes124`, shown as Teddy) can be changed in settings, or with URL parameters: `?repo=owner/name&base=main&revLogin=Tcodes124&revName=Teddy`. The relay address can only be changed in settings, and only to a Supabase function, so a link can't point the wall at someone else's server.
